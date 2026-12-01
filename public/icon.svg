@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="StarTech app icon">
+  <defs>
+    <linearGradient id="blue" x1="0" y1="0" x2="0.7" y2="1"><stop stop-color="#0758A6"/><stop offset=".46" stop-color="#06245C"/><stop offset="1" stop-color="#06143F"/></linearGradient>
+    <linearGradient id="edge"><stop stop-color="#FFF000"/><stop offset=".4" stop-color="#FFFFFF"/><stop offset="1" stop-color="#00C8F8"/></linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#blue)"/>
+  <path d="M0 0H512V51C341 10 135 0 0 99Z" fill="#00C8F8"/>
+  <path d="M-3 99C136 0 337 10 515 51" fill="none" stroke="url(#edge)" stroke-width="9"/>
+  <g font-family="DejaVu Sans, Arial, sans-serif" font-size="220" font-weight="900" letter-spacing="-10">
+    <text x="95" y="355" fill="#000918" opacity=".5">ST</text>
+    <text x="91" y="351" fill="#FFFFFF">S</text>
+    <text x="244" y="351" fill="#FFF000">T</text>
+  </g>
+  <path d="M240 207C223 172 253 151 291 160C330 169 358 174 391 135C378 181 336 195 292 184C264 177 248 184 240 207Z" fill="#ED1C24" stroke="#FFFFFF" stroke-width="4"/>
+  <path d="M267 139L272 157L291 163L272 169L267 188L262 169L244 163L262 157Z" fill="#FFFFFF"/>
+</svg>
