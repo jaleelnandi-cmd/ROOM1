@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="824" height="210" viewBox="0 0 412 105" role="img" aria-labelledby="title desc">
+  <title id="title">StarTech</title>
+  <desc id="desc">White Star and yellow Tech on deep blue, with a red and white shooting star and a cyan highlight.</desc>
+  <defs>
+    <linearGradient id="blue" x1="0" y1="0" x2="0.7" y2="1">
+      <stop offset="0" stop-color="#0758A6"/>
+      <stop offset="0.42" stop-color="#06245C"/>
+      <stop offset="1" stop-color="#06143F"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#FFF000"/>
+      <stop offset="0.36" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#00C8F8"/>
+    </linearGradient>
+    <clipPath id="bounds"><rect width="412" height="105" rx="3"/></clipPath>
+  </defs>
+  <g clip-path="url(#bounds)">
+    <rect width="412" height="105" fill="url(#blue)"/>
+    <path d="M0 0H412V13C261 0 94 -5 0 30Z" fill="#00C8F8"/>
+    <path d="M-6 31C80 -9 224 -3 418 12" fill="none" stroke="url(#edge)" stroke-width="4"/>
+    <path d="M0 103H412" stroke="#00091F" stroke-width="2"/>
+    <g font-family="DejaVu Sans, Arial, sans-serif" font-weight="900" font-size="83" letter-spacing="-4">
+      <g fill="#000612" opacity=".75" transform="translate(1.8 3)">
+        <text x="9" y="94" textLength="188" lengthAdjust="spacingAndGlyphs">Star</text>
+        <text x="190" y="94" textLength="212" lengthAdjust="spacingAndGlyphs">Tech</text>
+      </g>
+      <text x="9" y="94" fill="#FFFFFF" textLength="188" lengthAdjust="spacingAndGlyphs">Star</text>
+      <text x="190" y="94" fill="#FFF000" textLength="212" lengthAdjust="spacingAndGlyphs">Tech</text>
+    </g>
+    <path d="M193 43C175 33 189 16 211 20C237 25 267 32 290 8C278 35 247 39 220 34C204 31 197 32 193 43Z" fill="#000918" opacity=".55" transform="translate(1 2)"/>
+    <path d="M192 41C178 31 190 17 212 21C241 27 267 30 290 7C279 34 248 37 221 32C204 29 196 31 192 41Z" fill="#ED1C24" stroke="#FFFFFF" stroke-width="1.6"/>
+    <path d="M194 38C201 27 220 32 235 32C258 33 274 24 285 14" fill="none" stroke="#FFB71B" stroke-width="1.4"/>
+    <path d="M212 7L215 18L226 21L215 24L212 35L209 24L198 21L209 18Z" fill="#FFFFFF"/>
+    <path d="M289 1L291 7L297 9L291 11L289 17L287 11L281 9L287 7Z" fill="#0C1C56"/>
+  </g>
+</svg>
