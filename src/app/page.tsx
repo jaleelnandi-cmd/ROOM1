@@ -828,7 +828,6 @@ export default function HomePage() {
       <div className="login-form-side">
         <div className="login-mobile-brand" style={{ display: "flex", justifyContent: "center", marginBottom: 12 }}><Brand /></div>
         <div className="login-card">
-        <div className="login-card">
           <div className="login-icon"><ShieldCheck size={24} /></div>
           <div className="small-eyebrow">UNIFIED SIGN IN</div>
           <h2>Sign in to StarTech</h2>
