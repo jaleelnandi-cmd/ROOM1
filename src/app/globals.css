@@ -14,3 +14,32 @@
 .install-cta{width:100%}
 .install-steps{margin:0;font-size:11px;line-height:1.6;color:#516457;background:#fff;border:1px solid var(--line);border-radius:7px;padding:10px 12px}
 @media(max-width:720px){.topbar-install span{display:none}.topbar-install{padding:0 9px}}
+
+/* Mobile-first touch targets, readable typography, and clean mobile columns */
+@media (max-width: 767px) {
+  body {
+    font-size: 15px;
+    line-height: 1.45;
+  }
+
+  button,
+  [role="button"],
+  input[type="submit"],
+  select,
+  input[type="text"],
+  input[type="tel"],
+  input[type="number"],
+  input[type="password"],
+  textarea {
+    min-height: 44px;
+    font-size: 15px;
+  }
+
+  .form-grid,
+  .stats-grid,
+  .dashboard-grid,
+  .admin-dashboard-grid {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+}
