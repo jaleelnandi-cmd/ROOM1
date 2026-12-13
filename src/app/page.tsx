@@ -844,81 +844,21 @@ export default function HomePage() {
           <h2>Sign in to StarTech</h2>
           <p>Choose a workspace to open its dashboard, then enter the credentials for that role.</p>
 
-          <button type="button" className={`role-select-trigger role-${activePortal.id}`} onClick={() => setShowRolePicker(true)} aria-haspopup="dialog">
-            <span className="role-select-icon">
-              {activePortal.id === "client" ? <Building2 size={19} /> : activePortal.id === "user" ? <Smartphone size={19} /> : <ShieldCheck size={19} />}
-            </span>
-            <span className="role-select-copy">
-              <small>SELECTED WORKSPACE</small>
-              <b>{activePortal.title}</b>
-              <em>{activePortal.audience}</em>
-            </span>
-            <span className="role-select-change">Change<ChevronRight size={15} /></span>
-          </button>
-
           <form onSubmit={login}>
-            <label>Username<input ref={usernameInputRef} autoComplete="username" placeholder={`${activePortal.title} username`} value={loginName} onChange={(e) => setLoginName(e.target.value)} required /></label>
+            <label>Username or Mobile<input ref={usernameInputRef} autoComplete="username" placeholder="Enter username or mobile number" value={loginName} onChange={(e) => setLoginName(e.target.value)} required /></label>
             <label>Password<input autoComplete="current-password" placeholder="Enter your password" type="password" value={loginPassword} onChange={(e) => setLoginPassword(e.target.value)} required /></label>
             {loginError && <div className="form-error">{loginError}</div>}
-            <button className="btn-primary login-submit" type="submit">Sign in to {activePortal.title} <ArrowRight size={17} /></button>
+            <button className="btn-primary login-submit" type="submit">Sign in <ArrowRight size={17} /></button>
           </form>
 
           <button type="button" className="forgot-link" onClick={() => { setShowRecovery(true); setRecoveryMessage(""); setRecoveryEmail(""); setRecoveryIdentifier(""); }}>Forgot password or User ID? Email recovery details</button>
 
-          <div className="demo-box">
-            <div><Sparkles size={18} /><strong>Demo {activePortal.title}</strong></div>
-            <p>{activePortal.title}: <b>{activePortal.demo}</b>{activePortal.id === "admin" ? <><br />Recovery: <b>nandistartech@gmail.com</b> Â· <b>9633974974</b></> : null}</p>
-            <button onClick={() => { setLoginName(activePortal.demoUser); setLoginPassword(activePortal.demoPass); setLoginError(""); }}>Use demo credentials <ArrowRight size={14} /></button>
-          </div>
-
           {!isInstalled && <button type="button" className="install-login-btn" onClick={() => setShowInstallModal(true)}><Download size={15} /> Install this app (PWA)</button>}
           {isInstalled && <div className="install-done" style={{ marginTop: 14 }}><CheckCircle2 size={16} /> StarTech is installed on this device.</div>}
         </div>
-        <div className="login-bottom">Â© {new Date().getFullYear()} StarTech Â· Hospitality made simpler</div>
+        <div className="login-bottom">StarTech · Hospitality made simpler</div>
       </div>
 
-      {showRolePicker && <div className="modal-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) setShowRolePicker(false); }}>
-        <div className="role-modal" role="dialog" aria-modal="true" aria-label="Select a workspace">
-          <div className="modal-header">
-            <div>
-              <div className="small-eyebrow">CHOOSE WORKSPACE</div>
-              <h2>Which workspace is this?</h2>
-              <p>Pick one role to open its dashboard, menus and permissions.</p>
-            </div>
-            <button className="modal-close" onClick={() => setShowRolePicker(false)} aria-label="Close"><X size={21} /></button>
-          </div>
-          <div className="role-options">
-            {PORTALS.map((option) => <button
-              key={option.id}
-              type="button"
-              className={`role-option role-${option.id} ${portal === option.id ? "selected" : ""}`}
-              onClick={() => {
-                setPortal(option.id);
-                setLoginError("");
-                setLoginName("");
-                setLoginPassword("");
-                setShowRolePicker(false);
-                setTimeout(() => usernameInputRef.current?.focus(), 40);
-              }}
-            >
-              <span className="role-option-icon">
-                {option.id === "client" ? <Building2 size={22} /> : option.id === "user" ? <Smartphone size={22} /> : <ShieldCheck size={22} />}
-              </span>
-              <span className="role-option-body">
-                <b>{option.title} ({option.audience})</b>
-                <em>{option.audience}</em>
-                <small>{option.description}</small>
-                <code>Demo: {option.demo}</code>
-              </span>
-              {portal === option.id ? <CheckCircle2 size={18} className="role-option-check" /> : <ChevronRight size={18} className="role-option-check" />}
-            </button>)}
-          </div>
-          <div className="modal-footer">
-            <span style={{ fontSize: 11, color: "#8b98ad" }}>You can switch workspaces anytime by signing out.</span>
-            <button className="btn-secondary" type="button" onClick={() => setShowRolePicker(false)}>Close</button>
-          </div>
-        </div>
-      </div>}
 
       {showRecovery && <div className="modal-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) setShowRecovery(false); }}>
         <div className="small-modal recovery-modal">
