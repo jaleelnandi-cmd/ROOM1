@@ -825,19 +825,9 @@ export default function HomePage() {
   if (!user) {
     const activePortal = PORTALS.find((option) => option.id === portal) ?? PORTALS[0];
     return <div className="login-page">
-      <div className="login-visual">
-        <Brand />
-        <div className="login-visual-content">
-          <div className="eyebrow-light"><span className="eyebrow-line" /> One app. Every role.</div>
-          <h1>Every guest.<br />A great first<br /><em>impression.</em></h1>
-          <p>Your front desk, thoughtfully organized. Client, reception and admin workspaces now live in one installable, offline-ready web app.</p>
-          <div className="login-features"><span><CheckCircle2 size={18} /> Works offline</span><span><CheckCircle2 size={18} /> Installable PWA</span></div>
-        </div>
-        <div className="login-visual-footer">MADE FOR THE WAY YOU HOST <span>✦</span></div>
-      </div>
-
       <div className="login-form-side">
-        <div className="login-mobile-brand"><Brand /></div>
+        <div className="login-mobile-brand" style={{ display: "flex", justifyContent: "center", marginBottom: 12 }}><Brand /></div>
+        <div className="login-card">
         <div className="login-card">
           <div className="login-icon"><ShieldCheck size={24} /></div>
           <div className="small-eyebrow">UNIFIED SIGN IN</div>
@@ -1425,6 +1415,7 @@ export default function HomePage() {
     {installModal}
   </div>;
 }
+
 
 
 
