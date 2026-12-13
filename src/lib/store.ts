@@ -170,3 +170,27 @@ export function toLocalInput(iso: string) {
   const local = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
   return local.toISOString().slice(0, 16);
 }
+
+export interface CheckoutCounts {
+  totalCheckIns: number;
+  totalCheckOuts: number;
+}
+
+export function applyCheckoutCleanup<TStay extends { id: string; room: string; status?: string }>(params: {
+  stays: TStay[];
+  stayId: string;
+  currentCounts?: CheckoutCounts;
+}) {
+  const { stays, stayId, currentCounts } = params;
+  const remainingStays = stays.filter((s) => s.id !== stayId);
+
+  const nextCounts: CheckoutCounts = {
+    totalCheckIns: currentCounts?.totalCheckIns ?? stays.length,
+    totalCheckOuts: (currentCounts?.totalCheckOuts ?? 0) + 1,
+  };
+
+  return {
+    stays: remainingStays,
+    counts: nextCounts,
+  };
+}
