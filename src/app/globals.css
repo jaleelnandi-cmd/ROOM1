@@ -718,3 +718,66 @@
     line-height: 1.4 !important;
   }
 }
+
+/* --- Seamless Continuous Hotel Corridor & Login Flow --- */
+.login-page.hotel-corridor-stage {
+  min-height: 100dvh !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 10px !important;
+  padding: 16px 14px 36px !important;
+  box-sizing: border-box !important;
+  overflow-x: hidden !important;
+}
+
+.login-page.hotel-corridor-stage .hotel-brand-plate {
+  width: 100% !important;
+  max-width: 420px !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 2px 6px !important;
+  margin: 0 auto !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.login-page.hotel-corridor-stage .hotel-brand-plate img {
+  border-radius: 12px !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35) !important;
+}
+
+.login-page.hotel-corridor-stage .corridor-foyer-label,
+.login-page.hotel-corridor-stage [class*="foyer"],
+.login-page.hotel-corridor-stage [class*="lounge"] {
+  position: relative !important;
+  z-index: 2 !important;
+  margin: 2px auto 6px !important;
+  padding-bottom: 4px !important;
+  letter-spacing: 0.14em !important;
+}
+
+.login-page.hotel-corridor-stage .login-card.hotel-glass-card {
+  width: 100% !important;
+  max-width: 420px !important;
+  margin: 0 auto !important;
+  border-radius: 22px !important;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.42) !important;
+}
+
+.login-page.hotel-corridor-stage .hotel-footer-bar {
+  position: relative !important;
+  z-index: 3 !important;
+  margin-top: 8px !important;
+  margin-bottom: 4px !important;
+}
+
+.login-page.hotel-corridor-stage .hotel-caption {
+  position: relative !important;
+  z-index: 2 !important;
+  margin-top: 2px !important;
+  padding-bottom: 16px !important;
+}
