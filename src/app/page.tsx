@@ -179,6 +179,7 @@ export default function HomePage() {
   const [showInstallModal, setShowInstallModal] = useState(false);
   const [showRolePicker, setShowRolePicker] = useState(false);
   const [swReady, setSwReady] = useState(false);
+  const [homeInfoSection, setHomeInfoSection] = useState<"none" | "about" | "contacts" | "admin">("none");
   const usernameInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
