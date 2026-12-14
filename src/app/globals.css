@@ -576,3 +576,100 @@
   line-height: 1.45 !important;
   min-height: 42px;
 }
+
+/* --- Mobile Home Screen Rearrangement & Corridor/Lobby Strip Around Logo --- */
+@media (max-width: 768px) {
+  .login-page.hotel-corridor-stage {
+    padding: 12px 14px 20px !important;
+    min-height: 100dvh !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: flex-start !important;
+    gap: 10px !important;
+  }
+
+  .login-page.hotel-corridor-stage .login-form-side {
+    width: 100% !important;
+    max-width: 440px !important;
+    margin: 0 auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 10px !important;
+  }
+
+  /* Corridor / lobby strip flanking the logo at the top */
+  .login-page.hotel-corridor-stage .hotel-brand-plate {
+    position: relative !important;
+    width: 100% !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 12px 16px !important;
+    border-radius: 16px !important;
+    background:
+      linear-gradient(90deg,
+        rgba(28, 18, 9, 0.92) 0%,
+        rgba(198, 142, 56, 0.26) 18%,
+        rgba(12, 16, 34, 0.96) 36%,
+        rgba(12, 16, 34, 0.96) 64%,
+        rgba(198, 142, 56, 0.26) 82%,
+        rgba(28, 18, 9, 0.92) 100%
+      ) !important;
+    border: 1px solid rgba(122, 168, 255, 0.34) !important;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 224, 156, 0.22) !important;
+    overflow: hidden !important;
+  }
+
+  .login-page.hotel-corridor-stage .hotel-brand-plate::before,
+  .login-page.hotel-corridor-stage .hotel-brand-plate::after {
+    content: "";
+    position: absolute;
+    top: 12%;
+    bottom: 12%;
+    width: 24%;
+    border-radius: 10px;
+    border: 1px solid rgba(242, 194, 110, 0.26);
+    background:
+      radial-gradient(circle at 50% 45%, rgba(255, 208, 118, 0.28), transparent 72%),
+      repeating-linear-gradient(90deg, rgba(255, 210, 125, 0.08) 0px, rgba(255, 210, 125, 0.08) 6px, transparent 6px, transparent 14px);
+    pointer-events: none;
+  }
+
+  .login-page.hotel-corridor-stage .hotel-brand-plate::before {
+    left: 8px;
+  }
+
+  .login-page.hotel-corridor-stage .hotel-brand-plate::after {
+    right: 8px;
+  }
+
+  .login-page.hotel-corridor-stage .hotel-brand-plate img {
+    position: relative;
+    z-index: 2;
+    max-height: 64px !important;
+    width: auto !important;
+    object-fit: contain !important;
+    border-radius: 12px !important;
+  }
+
+  .login-page.hotel-corridor-stage .login-card.hotel-glass-card {
+    width: 100% !important;
+    border-radius: 20px !important;
+    padding: 16px 16px 14px !important;
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45) !important;
+  }
+
+  .login-page.hotel-corridor-stage .hotel-footer-bar {
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+    margin-top: 2px !important;
+  }
+
+  .login-page.hotel-corridor-stage .hotel-caption {
+    margin-top: 4px !important;
+    padding-bottom: 8px !important;
+    font-size: 11.5px !important;
+    line-height: 1.4 !important;
+    color: rgba(248, 229, 188, 0.88) !important;
+  }
+}
