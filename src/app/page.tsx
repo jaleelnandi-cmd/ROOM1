@@ -864,6 +864,7 @@ export default function HomePage() {
             <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.6, opacity: 0.9 }}>
               StarTech Guest Register PWA is a simple, mobile-first guest register app built for small hotels and lodges—especially in rural areas and non-computerized setups. It makes guest entries, room status, advance bookings, checkout cleanup, and instant A4 PDF receipts effortless with offline-ready reliability, serving as the first step toward uniting small properties into a shared booking platform.
             </p>
+          </div>
         )}
 
         {homeInfoSection === "contacts" && (
@@ -872,6 +873,9 @@ export default function HomePage() {
             <h3 style={{ margin: "4px 0 6px" }}>Get in Touch</h3>
             <p style={{ margin: "0 0 6px", fontSize: 14 }}>
               <strong>Location:</strong> Moodadi, Kozhikode, Kerala, India
+            </p>
+            <p style={{ margin: "0 0 6px", fontSize: 14 }}>
+              <strong>Mobile / Support:</strong> +919633974974
             </p>
             <p style={{ margin: 0, fontSize: 14 }}>
               <strong>Support Email:</strong> nandistartech@gmail.com
@@ -1456,6 +1460,8 @@ export default function HomePage() {
     {installModal}
   </div>;
 }
+
+
 
 
 
