@@ -12,7 +12,7 @@ interface BeforeInstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: "accepted" | "dismissed"; platform: string }>;
 }
 
-type Tab = "overview" | "clients" | "bookings" | "guests" | "rooms" | "team" | "settings" | "contact" | "about";
+type Tab = "overview" | "clients" | "bookings" | "guests" | "rooms" | "team" | "settings" | "contact" | "about" | "reports";
 type Portal = "client" | "user" | "admin";
 type ReceiptPreviewState = { stay: Stay; property: Property; receiptLabel: string; statusLabel: string };
 type BookingSummaryFilter = "none" | "upcoming" | "today" | "advance" | "total";
@@ -130,7 +130,7 @@ function Brand({ small = false }: { small?: boolean }) {
 export default function HomePage() {
   const [data, setData] = useState<AppData | null>(null);
   const [userId, setUserId] = useState<string | null>(null);
-  const [tab, setTab] = useState<Tab>("overview");
+  const [tab, setTab] = useState<Tab | "reports">("overview");
   const [activePropertyId, setActivePropertyId] = useState("");
   const [showPropertyMenu, setShowPropertyMenu] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -154,6 +154,12 @@ export default function HomePage() {
   const [returningName, setReturningName] = useState("");
   const [showTeamForm, setShowTeamForm] = useState(false);
   const [staffForm, setStaffForm] = useState({ name: "", username: "", password: "", propertyId: "", recoveryEmail: "", mobile: "" });
+  const [reportMode, setReportMode] = useState<"month" | "day" | "range">("month");
+  const [reportMonth, setReportMonth] = useState<string>(() => new Date().toISOString().slice(0, 7));
+  const [reportDay, setReportDay] = useState<string>(() => new Date().toISOString().slice(0, 10));
+  const [reportFrom, setReportFrom] = useState<string>(() => { const d = new Date(); d.setDate(1); return d.toISOString().slice(0, 10); });
+  const [reportTo, setReportTo] = useState<string>(() => new Date().toISOString().slice(0, 10));
+  const [reportPropertyId, setReportPropertyId] = useState<string>("all");
   const [showPropertyForm, setShowPropertyForm] = useState(false);
   const [propertyForm, setPropertyForm] = useState({ name: "", location: "", rooms: "", adminEmail: "" });
   const [showClientForm, setShowClientForm] = useState(false);
@@ -964,7 +970,8 @@ export default function HomePage() {
 
 
   const nav = [ { id: "overview" as Tab, label: "Overview", icon: LayoutDashboard }, { id: "clients" as Tab, label: "Client setup", icon: Building2 }, { id: "bookings" as Tab, label: "Advance bookings", icon: CalendarCheck }, { id: "guests" as Tab, label: "Guest records", icon: Users }, { id: "rooms" as Tab, label: "Room status", icon: BedDouble }, { id: "team" as Tab, label: "Team / Users", icon: UserPlus }, { id: "settings" as Tab, label: "Settings", icon: Settings }, { id: "contact" as Tab, label: "Contact", icon: PhoneCall }, { id: "about" as Tab, label: "About Us", icon: Info } ];
-  const heading: Record<Tab, string> = { overview: "Overview", clients: "Client Portal Setup", bookings: "Advance bookings", guests: "Guest records", rooms: "Room status", team: "Team / Users", settings: "Settings", contact: "Contact", about: "About Us" };
+  const heading: Record<Tab, string> = { overview: "Overview", clients: "Client Portal Setup", bookings: "Advance bookings", guests: "Guest records", rooms: "Room status", team: "Team / Users", settings: "Settings", contact: "Contact", about: "About Us",
+    reports: "Reports" };
   const visibleGuests = stays.filter((s) => (guestFilter === "all" || s.status === guestFilter) && (!search || `${s.name} ${s.mobile} ${s.room} ${s.idNumber}`.toLowerCase().includes(search.toLowerCase())));
   const arrivalsTodayBookings = upcomingBookings.filter((b) => new Date(b.arrival).toDateString() === new Date().toDateString());
   const advanceCollectedBookings = upcomingBookings.filter((b) => (b.advancePayment || 0) > 0);
@@ -1006,14 +1013,15 @@ export default function HomePage() {
         {[
           { label: "Workspace", ids: ["overview", "clients"] },
           { label: "Operations", ids: ["bookings", "guests", "rooms"] },
-          { label: "Manage & support", ids: ["team", "settings", "contact", "about"] },
+          { label: "Manage & support", ids: ["reports", "team", "settings", "contact", "about"] },
         ].map((group) => {
           const items = nav.filter((item) => {
             if (!group.ids.includes(item.id)) return false;
             if (item.id === "clients") return isSuperAdmin;
             if (item.id === "settings") return isClient;
+            if (item.id === "reports") return Boolean(isSuperAdmin || isClient);
             if (item.id === "team") return canManage;
-            if (isSuperAdmin) return ["overview", "bookings", "contact", "about"].includes(item.id);
+            if (isSuperAdmin) return ["overview", "bookings", "reports", "contact", "about"].includes(item.id);
             return true;
           });
           if (!items.length) return null;
@@ -1248,6 +1256,165 @@ export default function HomePage() {
       {tab === "team" && <><div className="page-heading"><div><div className="eyebrow"><span className="eyebrow-line" /> {isSuperAdmin ? "USER MANAGEMENT UNDER CLIENTS" : "PEOPLE BEHIND THE DESK"}</div><h1>{isSuperAdmin ? "User Management" : "Team members"}</h1><p>{isSuperAdmin ? "Add users under a client, assign them to a client/property, edit details, and reset passwords." : "Give your team the right access to welcome guests."}</p></div><button className="btn-primary" onClick={() => { setEditingAccountId(null); setStaffForm({ name: "", username: "", password: "", propertyId: property?.id || "", recoveryEmail: "", mobile: "" }); setShowTeamForm(true); }}><Plus size={19} /> {isSuperAdmin ? "Add User" : "Add team member"}</button></div><div className="panel team-panel"><div className="team-panel-head"><h2>{isSuperAdmin ? "Users & client admins" : "Client portal users"}</h2><span>{visibleAccounts.filter((account) => !isSuperAdmin || account.role !== "super-admin").length} members</span></div>{visibleAccounts.filter((account) => !isSuperAdmin || account.role !== "super-admin").map((account, index) => <div className="team-row" key={account.id}><span className={`avatar avatar-${colors[index % colors.length]}`}>{initials(account.name)}</span><div className="team-person"><b>{account.name} {account.id === user.id && <span className="you-tag">You</span>}</b><small>@{account.username} · {data.properties.find((p) => p.id === account.propertyId)?.name}{account.recoveryEmail ? ` · ${account.recoveryEmail}` : ""}{account.mobile ? ` · ${account.mobile}` : ""} · Bookings made: {bookingCountsForAccount(account).total} ({bookingCountsForAccount(account).advanceBookings} bookings · {bookingCountsForAccount(account).checkIns} check-ins)</small></div><span className={`role-pill ${account.role !== "staff" ? "role-admin" : ""}`}>{account.role === "super-admin" ? "StarTech Admin" : account.role === "client" ? "Client Admin" : "User App Staff"}</span>{canManage && account.role !== "super-admin" && <button className="remove-user" title="View / Edit user" onClick={() => openEditAccount(account)}><Pencil size={17} /></button>}{account.role === "staff" && <button className="remove-user" title="Remove member" onClick={() => { if (confirm(`Remove ${account.name}'s account?`)) { updateData((prev) => ({ ...prev, accounts: prev.accounts.filter((a) => a.id !== account.id) })); setToast("Team member removed."); } }}><X size={17} /></button>}</div>)}</div><div className="info-card"><ShieldCheck size={20} /><div><b>Dual-app access control & storage</b><p>Client App users manage their own property and create reception users. User App staff can only access check-ins, bookings, calls and rooms for their assigned property. StarTech Admin can set up and open every client portal.</p><p className="recovery-contact">Saved in this device’s IndexedDB workspace and synced to PostgreSQL tables <code>synced_properties</code>, <code>synced_accounts</code>, <code>synced_stays</code>, and <code>synced_bookings</code> when online. ID/live photos stay only on the device.</p></div></div></>}
       {tab === "settings" && <><div className="page-heading"><div><div className="eyebrow"><span className="eyebrow-line" /> MAKE IT YOURS</div><h1>Settings</h1><p>Manage the details that keep your property running.</p></div></div><div className="settings-grid"><div className="panel settings-panel"><div className="settings-panel-title"><span className="settings-icon"><Hotel size={20} /></span><div><h2>Property details</h2><p>Settings for {property?.name}</p></div></div><form onSubmit={saveSettings}>
 <div className="field"><label>Property name</label><input value={property?.name || ""} disabled /></div><div className="field"><label>Location</label><input value={property?.location || ""} disabled /></div><div className="field"><label>Admin email for check-in notifications</label><input type="email" value={settingEmail} onChange={(e) => setSettingEmail(e.target.value)} required placeholder="you@yourproperty.com" /><small>We’ll send new registration details here when connected.</small></div><div className="field"><label>Room numbers</label><textarea rows={3} value={settingRooms} onChange={(e) => setSettingRooms(e.target.value)} placeholder="101, 102, 103" /><small>Separate each room number with a comma.</small></div><button className="btn-primary settings-save" type="submit">Save changes <ArrowRight size={17} /></button></form></div><div className="settings-aside"><div className="panel settings-mini"><span className="settings-icon"><Smartphone size={21} /></span><h3>Install this app</h3><p>Add the unified StarTech PWA to your home screen for a full-screen, offline-ready experience.</p><button type="button" className="btn-primary settings-install-btn" onClick={() => setShowInstallModal(true)}><Download size={15} /> {isInstalled ? "App installed" : "Install StarTech"}</button><div className="settings-state"><span className={`summary-dot ${swReady ? "green" : "gray"}`} />{swReady ? "Offline cache active" : "Cache warming up"}</div></div><div className="panel settings-mini"><span className="settings-icon"><Wifi size={21} /></span><h3>Built to work offline</h3><p>Your guest records and ID photos stay on this device. Changes are automatically backed up when you’re connected.</p><div className="settings-state"><span className={`summary-dot ${online ? "green" : "gray"}`} />{online ? "Connected to internet" : "Working offline"}</div></div><div className="panel settings-mini"><span className="settings-icon"><Mail size={21} /></span><h3>Email notifications</h3><p>With email delivery configured, a registration PDF is sent to the admin after every check-in. Otherwise your email app opens with a ready-to-send message.</p></div><div className="panel settings-mini"><span className="settings-icon"><Cloud size={21} /></span><h3>Workspace ID</h3><p>Keep this ID safe if you need to identify your cloud backup.</p><code>{data.installationId}</code></div></div></div></>}
+      {tab === "reports" && (isSuperAdmin || isClient) && (() => {
+        const sourceStays = (isSuperAdmin ? allStays : stays).filter((st: any) => {
+          if (reportPropertyId !== "all" && st.propertyId !== reportPropertyId) return false;
+          const rawDate = st.checkIn || st.createdAt || st.checkOut;
+          if (!rawDate) return false;
+          const dt = new Date(rawDate);
+          if (Number.isNaN(dt.getTime())) return false;
+          const isoDay = dt.toISOString().slice(0, 10);
+          if (reportMode === "month") return isoDay.slice(0, 7) === reportMonth;
+          if (reportMode === "day") return isoDay === reportDay;
+          return isoDay >= reportFrom && isoDay <= reportTo;
+        });
+
+        const propLookup = new Map<string, string>();
+        (data?.properties || []).forEach((pr: any) => propLookup.set(pr.id, pr.name));
+
+        const numField = (row: any, keys: string[]) => {
+          for (const k of keys) {
+            const v = Number(row?.[k]);
+            if (!Number.isNaN(v) && Number.isFinite(v)) return v;
+          }
+          return 0;
+        };
+        const strField = (row: any, keys: string[], fallback = "-") => {
+          for (const k of keys) {
+            const v = row?.[k];
+            if (typeof v === "string" && v.trim()) return v.trim();
+          }
+          return fallback;
+        };
+
+        const totalRoomsGone = sourceStays.length;
+        const totalAmount = sourceStays.reduce((sum: number, r: any) => sum + numField(r, ["amount", "totalAmount", "rent", "tariff", "price", "total"]), 0);
+        const totalCash = sourceStays.reduce((sum: number, r: any) => {
+          const mode = strField(r, ["paymentMode", "paymentMethod", "paymentType", "mode", "payMode"], "").toLowerCase();
+          return mode.includes("cash") ? sum + numField(r, ["amount", "totalAmount", "rent", "tariff", "price", "total"]) : sum;
+        }, 0);
+
+        const exportCsv = () => {
+          const headers = ["Property", "Guest Name", "Mobile", "Room", "Check-in", "Check-out", "Source / Type", "Payment Mode", "Amount", "Status"];
+          const rows = sourceStays.map((r: any) => [
+            propLookup.get(r.propertyId) || property?.name || "-",
+            strField(r, ["name", "guestName", "fullName"]),
+            strField(r, ["mobile", "phone", "contact"]),
+            strField(r, ["room", "roomNumber"]),
+            r.checkIn ? new Date(r.checkIn).toLocaleString("en-IN") : "-",
+            r.checkOut ? new Date(r.checkOut).toLocaleString("en-IN") : "Active",
+            strField(r, ["bookingSource", "source", "type", "bookingType"], "Check-in"),
+            strField(r, ["paymentMode", "paymentMethod", "paymentType", "mode"], "-"),
+            numField(r, ["amount", "totalAmount", "rent", "tariff", "price", "total"]),
+            strField(r, ["status"], "recorded"),
+          ]);
+          const csvContent = [headers, ...rows]
+            .map((line) => line.map((cell) => `"${String(cell ?? "").replace(/"/g, '""')}"`).join(","))
+            .join("\r\n");
+          const blob = new Blob(["\uFEFF" + csvContent], { type: "text/csv;charset=utf-8;" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          const periodTag = reportMode === "month" ? reportMonth : reportMode === "day" ? reportDay : `${reportFrom}_to_${reportTo}`;
+          a.href = url;
+          a.download = `statement-${periodTag}.csv`;
+          a.click();
+          URL.revokeObjectURL(url);
+        };
+
+        return <>
+          <div className="page-heading">
+            <div>
+              <div className="eyebrow"><span className="eyebrow-line" /> {isSuperAdmin ? "ADMIN STATEMENT" : "CLIENT STATEMENT"}</div>
+              <h1>Performance &amp; Statement Sheet</h1>
+              <p>Select a month, single date, or date range to view room check-ins and export an Excel (.csv) statement.</p>
+            </div>
+            <button type="button" className="btn-primary" onClick={exportCsv}>Download Excel (.CSV)</button>
+          </div>
+
+          <div className="panel" style={{ padding: "16px", marginBottom: "16px", display: "flex", flexWrap: "wrap", gap: "12px", alignItems: "end" }}>
+            <div style={{ display: "flex", gap: "6px" }}>
+              <button type="button" className={reportMode === "month" ? "btn-primary" : "btn-secondary"} onClick={() => setReportMode("month")}>Month</button>
+              <button type="button" className={reportMode === "day" ? "btn-primary" : "btn-secondary"} onClick={() => setReportMode("day")}>Single Day</button>
+              <button type="button" className={reportMode === "range" ? "btn-primary" : "btn-secondary"} onClick={() => setReportMode("range")}>From – To</button>
+            </div>
+
+            {reportMode === "month" && (
+              <label style={{ display: "flex", flexDirection: "column", gap: "4px", fontSize: "12px", fontWeight: 600 }}>
+                Select Month
+                <input type="month" value={reportMonth} onChange={(e) => setReportMonth(e.target.value)} style={{ padding: "8px 10px", borderRadius: "8px", border: "1px solid #cbd5e1" }} />
+              </label>
+            )}
+
+            {reportMode === "day" && (
+              <label style={{ display: "flex", flexDirection: "column", gap: "4px", fontSize: "12px", fontWeight: 600 }}>
+                Select Date
+                <input type="date" value={reportDay} onChange={(e) => setReportDay(e.target.value)} style={{ padding: "8px 10px", borderRadius: "8px", border: "1px solid #cbd5e1" }} />
+              </label>
+            )}
+
+            {reportMode === "range" && (
+              <>
+                <label style={{ display: "flex", flexDirection: "column", gap: "4px", fontSize: "12px", fontWeight: 600 }}>
+                  From Date
+                  <input type="date" value={reportFrom} onChange={(e) => setReportFrom(e.target.value)} style={{ padding: "8px 10px", borderRadius: "8px", border: "1px solid #cbd5e1" }} />
+                </label>
+                <label style={{ display: "flex", flexDirection: "column", gap: "4px", fontSize: "12px", fontWeight: 600 }}>
+                  To Date
+                  <input type="date" value={reportTo} onChange={(e) => setReportTo(e.target.value)} style={{ padding: "8px 10px", borderRadius: "8px", border: "1px solid #cbd5e1" }} />
+                </label>
+              </>
+            )}
+
+            {isSuperAdmin && (
+              <label style={{ display: "flex", flexDirection: "column", gap: "4px", fontSize: "12px", fontWeight: 600 }}>
+                Client / Property
+                <select value={reportPropertyId} onChange={(e) => setReportPropertyId(e.target.value)} style={{ padding: "8px 10px", borderRadius: "8px", border: "1px solid #cbd5e1" }}>
+                  <option value="all">All Clients</option>
+                  {(data?.properties || []).map((pr: any) => <option key={pr.id} value={pr.id}>{pr.name}</option>)}
+                </select>
+              </label>
+            )}
+          </div>
+
+          <div className="stats-grid booking-stats" style={{ marginBottom: "16px" }}>
+            <div className="stat-card"><div className="stat-top"><span className="stat-icon stat-green"><BedDouble size={20} /></span><span className="stat-detail">Rooms</span></div><div className="stat-value">{totalRoomsGone}</div><div className="stat-label">Rooms went / checked-in</div><div className="stat-sub">Filtered period records</div></div>
+            <div className="stat-card"><div className="stat-top"><span className="stat-icon stat-lilac"><Activity size={20} /></span><span className="stat-detail">Total</span></div><div className="stat-value">{totalAmount}</div><div className="stat-label">Total amount</div><div className="stat-sub">From recorded stay fields</div></div>
+            <div className="stat-card"><div className="stat-top"><span className="stat-icon stat-cream"><CheckCircle2 size={20} /></span><span className="stat-detail">Cash</span></div><div className="stat-value">{totalCash}</div><div className="stat-label">Cash amount</div><div className="stat-sub">Cash payment entries</div></div>
+          </div>
+
+          <div className="panel" style={{ padding: "14px", overflowX: "auto" }}>
+            <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "13px" }}>
+              <thead>
+                <tr style={{ textAlign: "left", borderBottom: "1px solid #e2e8f0" }}>
+                  <th style={{ padding: "8px" }}>Guest</th>
+                  <th style={{ padding: "8px" }}>Mobile</th>
+                  <th style={{ padding: "8px" }}>Room</th>
+                  <th style={{ padding: "8px" }}>Check-in</th>
+                  <th style={{ padding: "8px" }}>Check-out</th>
+                  <th style={{ padding: "8px" }}>Type / Mode</th>
+                  <th style={{ padding: "8px" }}>Amount</th>
+                </tr>
+              </thead>
+              <tbody>
+                {sourceStays.map((r: any, i: number) => (
+                  <tr key={r.id || i} style={{ borderBottom: "1px solid #f1f5f9" }}>
+                    <td style={{ padding: "8px", fontWeight: 600 }}>{strField(r, ["name", "guestName", "fullName"])}</td>
+                    <td style={{ padding: "8px" }}>{strField(r, ["mobile", "phone", "contact"])}</td>
+                    <td style={{ padding: "8px" }}>{strField(r, ["room", "roomNumber"])}</td>
+                    <td style={{ padding: "8px" }}>{r.checkIn ? new Date(r.checkIn).toLocaleString("en-IN") : "-"}</td>
+                    <td style={{ padding: "8px" }}>{r.checkOut ? new Date(r.checkOut).toLocaleString("en-IN") : "Active"}</td>
+                    <td style={{ padding: "8px" }}>{strField(r, ["bookingSource", "source", "type"], "Check-in")} · {strField(r, ["paymentMode", "paymentMethod", "mode"], "-")}</td>
+                    <td style={{ padding: "8px" }}>{numField(r, ["amount", "totalAmount", "rent", "tariff", "price", "total"])}</td>
+                  </tr>
+                ))}
+                {sourceStays.length === 0 && (
+                  <tr><td colSpan={7} style={{ padding: "18px", textAlign: "center", color: "#64748b" }}>No records found for the selected period.</td></tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </>;
+      })()}
       {tab === "contact" && <>
         <div className="page-heading"><div><div className="eyebrow"><span className="eyebrow-line" /> STARTECH CSC</div><h1>Contact</h1><p>Reach StarTech CSC for support, software, and digital services.</p></div></div>
         <div className="settings-grid">
