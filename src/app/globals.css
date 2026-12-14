@@ -673,3 +673,48 @@
     color: rgba(248, 229, 188, 0.88) !important;
   }
 }
+
+/* --- Fix Footer Caption Overlap & Top Banner Width on Mobile --- */
+@media (max-width: 768px) {
+  .login-page.hotel-corridor-stage .hotel-brand-plate {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    margin: 0 auto !important;
+  }
+
+  .login-page.hotel-corridor-stage .login-card.hotel-glass-card {
+    padding: 14px 14px 12px !important;
+  }
+
+  .login-page.hotel-corridor-stage .login-card.hotel-glass-card form {
+    gap: 6px !important;
+  }
+
+  .login-page.hotel-corridor-stage .login-card.hotel-glass-card input {
+    min-height: 36px !important;
+    padding: 6px 10px !important;
+  }
+
+  .login-page.hotel-corridor-stage .hotel-footer-bar {
+    position: relative !important;
+    z-index: 3 !important;
+    display: flex !important;
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    margin: 6px 0 6px !important;
+  }
+
+  .login-page.hotel-corridor-stage .hotel-caption {
+    position: relative !important;
+    z-index: 2 !important;
+    display: block !important;
+    width: 100% !important;
+    text-align: center !important;
+    margin-top: 6px !important;
+    padding-bottom: 14px !important;
+    font-size: 11px !important;
+    line-height: 1.4 !important;
+  }
+}
