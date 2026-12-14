@@ -1323,7 +1323,7 @@ export default function HomePage() {
                 <input type="file" accept="image/*" capture="environment" onChange={(e) => uploadBookingPhoto(e, "livePhoto")} />
               </label>
             </div>
-            {(bookingForm.frontPhoto || bookingForm.backPhoto || bookingForm.livePhoto) && <p className="scan-hint">ID/live photos attached to this booking will automatically carry into the guest check-in page.</p><button className="scan-button" type="button" onClick={scanId} disabled={ocrBusy || (!form.frontPhoto && !form.backPhoto)}><Sparkles size={17} />{ocrBusy ? "Reading ID card..." : "Auto-fill details from ID"}<span>OCR</span></button>}
+            {(bookingForm.frontPhoto || bookingForm.backPhoto || bookingForm.livePhoto) && <><p className="scan-hint">ID/live photos attached to this booking will automatically carry into the guest check-in page.</p></>}
 
             <div className="form-section-label section-spaced"><span>03</span> Booking dates</div>
             <div className="form-grid">
@@ -1471,6 +1471,7 @@ export default function HomePage() {
     {installModal}
   </div>;
 }
+
 
 
 
