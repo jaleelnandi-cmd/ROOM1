@@ -1297,7 +1297,7 @@ export default function HomePage() {
                     <span className="multi-room-label"><BedDouble size={16} /> Room {index + 1}</span>
                     <select value={room} onChange={(e) => setBookingRoom(index, e.target.value)} required={index === 0} aria-label={`Room ${index + 1}`}>
                       <option value="">Select room</option>
-                      {property?.rooms.filter((candidate) => candidate === room || !bookingForm.rooms.includes(candidate)).map((candidate) => { const taken = Boolean(candidate && upcomingBookings.some((b) => bookingRooms(b).includes(candidate) && overlaps(bookingForm.arrival, bookingForm.departure, b.arrival, b.departure))); return <option key={candidate} value={candidate}>Room {candidate}{taken ? " (Booked on these dates)" : ""}</option>; })}
+                      {property?.rooms.filter((candidate) => candidate === room || !bookingForm.rooms.includes(candidate)).map((candidate) => { const taken = Boolean(candidate && (upcomingBookings.some((b) => bookingRooms(b).includes(candidate) && overlaps(bookingForm.arrival, bookingForm.departure, b.arrival, b.departure)) || activeStays.some((st) => st.room === candidate && overlaps(bookingForm.arrival, bookingForm.departure, st.checkIn, st.checkOut)))); return <option key={candidate} value={candidate}>Room {candidate}{taken ? " (Booked/Occupied on dates)" : ""}</option>; })}
                     </select>
                     {bookingRoomRows.length > 1 && <button type="button" className="remove-room-btn" onClick={() => removeBookingRoom(index)}><X size={15} /> Remove</button>}
                   </div>
