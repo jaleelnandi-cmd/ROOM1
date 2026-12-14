@@ -429,3 +429,150 @@
     linear-gradient(180deg, #16100a 0%, #24190e 42%, #120d08 100%);
   background-attachment: fixed;
 }
+
+/* --- Corridor Foyer Stage, Logo Framing & Clear Typography --- */
+.login-page.hotel-corridor-stage {
+  position: relative;
+  min-height: 100vh;
+  background: radial-gradient(circle at 50% 34%, #3c2712 0%, #1c1208 62%, #0c0804 100%) !important;
+  overflow-x: hidden;
+}
+
+.login-page.hotel-corridor-stage .corridor-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 1 !important;
+}
+
+.login-page.hotel-corridor-stage .corridor-perspective {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.login-page.hotel-corridor-stage .corridor-ceiling-glow {
+  position: absolute;
+  top: 6%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 72%;
+  height: 28%;
+  background: radial-gradient(ellipse at center, rgba(255, 212, 128, 0.28), transparent 72%);
+  filter: blur(18px);
+}
+
+.login-page.hotel-corridor-stage .corridor-wall-left,
+.login-page.hotel-corridor-stage .corridor-wall-right {
+  position: absolute;
+  top: 10%;
+  bottom: 12%;
+  width: 24%;
+  background: linear-gradient(180deg, rgba(66, 42, 18, 0.78), rgba(24, 15, 7, 0.94)) !important;
+  border: 1px solid rgba(235, 186, 102, 0.25) !important;
+}
+
+.login-page.hotel-corridor-stage .corridor-wall-left {
+  left: 4%;
+  transform: perspective(700px) rotateY(18deg);
+}
+
+.login-page.hotel-corridor-stage .corridor-wall-right {
+  right: 4%;
+  transform: perspective(700px) rotateY(-18deg);
+}
+
+.login-page.hotel-corridor-stage .corridor-foyer-arch {
+  position: absolute;
+  top: 18%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 44%;
+  height: 54%;
+  border-radius: 140px 140px 12px 12px;
+  border: 1px solid rgba(242, 194, 110, 0.28) !important;
+  background: radial-gradient(circle at 50% 42%, rgba(255, 206, 118, 0.22), rgba(28, 17, 8, 0.78)) !important;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 22px;
+}
+
+.login-page.hotel-corridor-stage .corridor-floor {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 24%;
+  background: linear-gradient(180deg, rgba(22, 14, 7, 0.2), rgba(9, 6, 3, 0.92));
+  border-top: 1px solid rgba(235, 186, 102, 0.16);
+}
+
+.login-page.hotel-corridor-stage .corridor-door-plate,
+.login-page.hotel-corridor-stage .foyer-tag {
+  color: #f6d594 !important;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  opacity: 0.92 !important;
+  padding: 12px;
+  display: inline-block;
+}
+
+.login-page.hotel-corridor-stage .corridor-sconce {
+  position: absolute;
+  top: 44%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #ffd98e;
+  box-shadow: 0 0 22px 8px rgba(255, 196, 92, 0.45);
+}
+
+.login-page.hotel-corridor-stage .corridor-vignette {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(circle at 50% 45%, transparent 36%, rgba(10, 7, 4, 0.62) 100%) !important;
+}
+
+.login-page.hotel-corridor-stage .login-form-side {
+  position: relative;
+  z-index: 2;
+}
+
+.login-page.hotel-corridor-stage .hotel-brand-plate {
+  background: rgba(12, 16, 32, 0.94) !important;
+  border: 1px solid rgba(242, 194, 110, 0.36) !important;
+  border-radius: 18px !important;
+  padding: 10px 18px !important;
+  overflow: visible !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.login-page.hotel-corridor-stage .hotel-brand-plate img,
+.login-page.hotel-corridor-stage .hotel-card-top img {
+  max-height: 76px !important;
+  width: auto !important;
+  max-width: 100% !important;
+  object-fit: contain !important;
+  border-radius: 12px !important;
+  display: block;
+}
+
+.login-page.hotel-corridor-stage .login-card,
+.login-page.hotel-corridor-stage .login-card * {
+  letter-spacing: normal !important;
+  text-overflow: clip !important;
+  overflow: visible !important;
+}
+
+.login-page.hotel-corridor-stage .login-card input {
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  line-height: 1.45 !important;
+  min-height: 42px;
+}
