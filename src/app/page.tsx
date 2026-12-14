@@ -824,96 +824,129 @@ export default function HomePage() {
 
   if (!data) return <div className="loading-screen"><Brand /><div className="loading-line" /></div>;
   if (!user) {
-    const activePortal = PORTALS.find((option) => option.id === portal) ?? PORTALS[0];
-    return <div className="login-page">
-      <div className="login-form-side">
-        <div className="login-mobile-brand" style={{ display: "flex", justifyContent: "center", marginBottom: 12 }}><Brand /></div>
-        <div className="login-card">
-          <div className="login-icon"><ShieldCheck size={24} /></div>
-          <div className="small-eyebrow">UNIFIED SIGN IN</div>
-          <h2>Sign in to StarTech</h2>
-          <p>Enter your username or mobile number and password to open your workspace.</p>
-
-          <form onSubmit={login}>
-            <label>Username or Mobile<input ref={usernameInputRef} autoComplete="username" placeholder="Enter username or mobile number" value={loginName} onChange={(e) => setLoginName(e.target.value)} required /></label>
-            <label>Password<input autoComplete="current-password" placeholder="Enter your password" type="password" value={loginPassword} onChange={(e) => setLoginPassword(e.target.value)} required /></label>
-            {loginError && <div className="form-error">{loginError}</div>}
-            <button className="btn-primary login-submit" type="submit">Sign in <ArrowRight size={17} /></button>
-          </form>
-
-          <button type="button" className="forgot-link" onClick={() => { setShowRecovery(true); setRecoveryMessage(""); setRecoveryEmail(""); setRecoveryIdentifier(""); }}>Forgot password or User ID? Email recovery details</button>
-
-          {!isInstalled && <button type="button" className="install-login-btn" onClick={() => setShowInstallModal(true)}><Download size={15} /> Install this app (PWA)</button>}
-          {isInstalled && <div className="install-done" style={{ marginTop: 14 }}><CheckCircle2 size={16} /> StarTech is installed on this device.</div>}
-        </div>
-        <div className="login-bottom">StarTech · Hospitality made simpler</div>
-
-        <div className="home-quick-links" style={{ display: "flex", gap: 8, justifyContent: "center", flexWrap: "wrap", marginTop: 12 }}>
-          <button type="button" className="btn-secondary" style={{ minHeight: 44, padding: "8px 14px", fontSize: 13 }} onClick={() => setHomeInfoSection(homeInfoSection === "about" ? "none" : "about")}>About</button>
-          <button type="button" className="btn-secondary" style={{ minHeight: 44, padding: "8px 14px", fontSize: 13 }} onClick={() => setHomeInfoSection(homeInfoSection === "contacts" ? "none" : "contacts")}>Contacts</button>
-          <button type="button" className="btn-secondary" style={{ minHeight: 44, padding: "8px 14px", fontSize: 13 }} onClick={() => { setHomeInfoSection("admin"); usernameInputRef.current?.focus(); }}>Admin Login</button>
-        </div>
-
-        {homeInfoSection === "about" && (
-          <div className="login-card" style={{ marginTop: 12 }}>
-            <div className="small-eyebrow">ABOUT STARTECH</div>
-            <h3 style={{ margin: "4px 0 8px" }}>StarTech Guest Register PWA</h3>
-            <p style={{ margin: "0 0 10px", fontSize: 14, lineHeight: 1.6 }}>
-              കമ്പ്യൂട്ടർ സൗകര്യങ്ങൾ ഉപയോഗിക്കാത്ത, ഗ്രാമീണ മേഖലയിലെയും ചെറിയ രീതിയിലുള്ളതുമായ ഹോട്ടലുകൾക്കും ലോഡ്ജുകൾക്കും വളരെ എളുപ്പത്തിൽ മൊബൈലിൽ കൈകാര്യം ചെയ്യാൻ കഴിയുന്ന ഒരു ഗസ്റ്റ് രജിസ്റ്റർ ആപ്പാണ് StarTech Guest Register PWA. അതിഥികളുടെ വിവരങ്ങൾ, റൂം സ്റ്റാറ്റസ്, അഡ്വാൻസ് ബുക്കിംഗുകൾ, ചെക്ക്-ഔട്ട് ക്ലീനപ്പ്, A4 PDF രസീതുകൾ എന്നിവ സങ്കീർണ്ണതകളില്ലാതെ, ഇന്റർനെറ്റ് കുറവുള്ള സാഹചര്യങ്ങളിലും (Offline-ready) സുഗമമായി കൈകാര്യം ചെയ്യാൻ ഇത് സഹായിക്കുന്നു. ചെറിയ ലോഡ്ജുകളെയും ഹോട്ടലുകളെയും ഡിജിറ്റൽ രീതിയിലേക്ക് കൊണ്ടുവന്ന്, അവരെല്ലാം ഒത്തുചേരുന്ന ഒരു പൊതു ബുക്കിംഗ് പ്ലാറ്റ്‌ഫോം നിർമ്മിക്കുന്നതിനുള്ള ആദ്യ ചുവടുവെപ്പാണ് ഈ ആപ്പ്.
-            </p>
-            <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.6, opacity: 0.9 }}>
-              StarTech Guest Register PWA is a simple, mobile-first guest register app built for small hotels and lodges—especially in rural areas and non-computerized setups. It makes guest entries, room status, advance bookings, checkout cleanup, and instant A4 PDF receipts effortless with offline-ready reliability, serving as the first step toward uniting small properties into a shared booking platform.
-            </p>
-          </div>
-        )}
-
-        {homeInfoSection === "contacts" && (
-          <div className="login-card" style={{ marginTop: 12 }}>
-            <div className="small-eyebrow">CONTACT & SUPPORT</div>
-            <h3 style={{ margin: "4px 0 6px" }}>Get in Touch</h3>
-            <p style={{ margin: "0 0 6px", fontSize: 14 }}>
-              <strong>Location:</strong> Moodadi, Kozhikode, Kerala, India
-            </p>
-            <p style={{ margin: "0 0 6px", fontSize: 14 }}>
-              <strong>Mobile / Support:</strong> +919633974974
-            </p>
-            <p style={{ margin: 0, fontSize: 14 }}>
-              <strong>Support Email:</strong> nandistartech@gmail.com
-            </p>
-          </div>
-        )}
-
-        {homeInfoSection === "admin" && (
-          <div className="login-card" style={{ marginTop: 12 }}>
-            <div className="small-eyebrow">ADMIN ACCESS</div>
-            <h3 style={{ margin: "4px 0 6px" }}>Administrator Sign In</h3>
-            <p style={{ margin: 0, fontSize: 14, lineHeight: 1.5 }}>
-              Enter your administrator username or mobile number and password in the sign-in form above to open the admin workspace.
-            </p>
-          </div>
-        )}
-      </div>
-
-
-      {showRecovery && <div className="modal-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) setShowRecovery(false); }}>
-        <div className="small-modal recovery-modal">
-          <div className="modal-header"><div><div className="small-eyebrow">ACCOUNT RECOVERY</div><h2>Forgot password or User ID?</h2><p>Enter the recovery email. We’ll email the User ID and a new temporary password.</p></div><button className="modal-close" onClick={() => setShowRecovery(false)} aria-label="Close"><X size={21} /></button></div>
-          <form onSubmit={recoverAccount}>
-            <div className="small-modal-body">
-              <div className="field"><label>Recovery email <em>*</em></label><input type="email" required value={recoveryEmail} onChange={(e) => setRecoveryEmail(e.target.value)} placeholder="nandistartech@gmail.com" /></div>
-              <div className="field"><label>Username / User ID <span className="optional-label">OPTIONAL IF FORGOTTEN</span></label><input value={recoveryIdentifier} onChange={(e) => setRecoveryIdentifier(e.target.value)} placeholder="If you know it" /></div>
-              {recoveryMessage && <div className="recovery-message">{recoveryMessage}</div>}
-              <p className="scan-hint">For security, the old password is replaced with a temporary password and sent only to the registered recovery email.</p>
+    return (
+      <div className="login-page hotel-corridor-stage">
+        <div className="corridor-backdrop" aria-hidden="true">
+          <div className="corridor-perspective">
+            <div className="corridor-ceiling-glow" />
+            <div className="corridor-wall-left">
+              <span className="corridor-door-plate">101</span>
+              <span className="corridor-sconce" />
             </div>
-            <div className="modal-footer"><button className="btn-secondary" type="button" onClick={() => setShowRecovery(false)}>Cancel</button><button className="btn-primary" type="submit" disabled={recoveryBusy}>{recoveryBusy ? "Sending..." : "Email recovery details"} <Mail size={16} /></button></div>
-          </form>
+            <div className="corridor-wall-right">
+              <span className="corridor-door-plate">102</span>
+              <span className="corridor-sconce" />
+            </div>
+            <div className="corridor-foyer-arch">
+              <span className="foyer-tag">LOUNGE &amp; FOYER</span>
+            </div>
+            <div className="corridor-floor" />
+          </div>
+          <div className="corridor-vignette" />
         </div>
-      </div>}
 
-      {toast && <div className="toast"><CheckCircle2 size={19} />{toast}<button onClick={() => setToast("")}><X size={15} /></button></div>}
-      {installModal}
-    </div>;
+        <div className="login-form-side">
+          <div className="login-mobile-brand hotel-brand-plate">
+            <Brand />
+          </div>
+
+          <div className="login-card hotel-glass-card">
+            <div className="hotel-card-top">
+              <div className="login-icon hotel-brass-badge"><ShieldCheck size={20} /></div>
+              <span className="hotel-room-pill">ROOMS · LODGE · REGISTRY</span>
+            </div>
+            <div className="small-eyebrow hotel-eyebrow">CLASSIC HOSPITALITY SUITE</div>
+            <h2>Sign in to StarTech</h2>
+            <p>Enter your username or mobile number and password to open your workspace.</p>
+
+            <form onSubmit={login}>
+              <label>
+                Username or Mobile
+                <input
+                  ref={usernameInputRef}
+                  autoComplete="username"
+                  placeholder="Enter username or mobile number"
+                  value={loginName}
+                  onChange={(e) => setLoginName(e.target.value)}
+                  required
+                />
+              </label>
+              <label>
+                Password
+                <input
+                  autoComplete="current-password"
+                  placeholder="Enter your password"
+                  type="password"
+                  value={loginPassword}
+                  onChange={(e) => setLoginPassword(e.target.value)}
+                  required
+                />
+              </label>
+              {loginError && <div className="form-error">{loginError}</div>}
+              <button className="btn-primary login-submit hotel-gold-btn" type="submit">
+                Sign in <ArrowRight size={16} />
+              </button>
+            </form>
+
+            <button
+              type="button"
+              className="forgot-link"
+              onClick={() => { setShowRecovery(true); setRecoveryMessage(""); setRecoveryEmail(""); setRecoveryIdentifier(""); }}
+            >
+              Forgot password or User ID? Email recovery details
+            </button>
+
+            {!isInstalled && (
+              <button type="button" className="install-login-btn" onClick={() => setShowInstallModal(true)}>
+                <Download size={14} /> Install this app (PWA)
+              </button>
+            )}
+            {isInstalled && (
+              <div className="install-done" style={{ marginTop: 10 }}>
+                <CheckCircle2 size={15} /> StarTech is installed on this device.
+              </div>
+            )}
+          </div>
+
+          <div className="home-quick-links hotel-footer-bar">
+            <button type="button" className="hotel-chip-btn" onClick={() => setHomeInfoSection(homeInfoSection === "about" ? "none" : "about")}>About</button>
+            <button type="button" className="hotel-chip-btn" onClick={() => setHomeInfoSection(homeInfoSection === "contacts" ? "none" : "contacts")}>Contacts</button>
+            <button type="button" className="hotel-chip-btn" onClick={() => { setHomeInfoSection("none"); usernameInputRef.current?.focus(); }}>Admin Login</button>
+          </div>
+
+          {homeInfoSection === "about" && (
+            <div className="login-card hotel-glass-card hotel-info-drawer">
+              <div className="small-eyebrow hotel-eyebrow">ABOUT STARTECH</div>
+              <p style={{ margin: "4px 0 6px", fontSize: 12, lineHeight: 1.45 }}>
+                കമ്പ്യൂട്ടർ സൗകര്യങ്ങൾ ഉപയോഗിക്കാത്ത, ഗ്രാമീണ മേഖലയിലെയും ചെറിയ രീതിയിലുള്ളതുമായ ഹോട്ടലുകൾക്കും ലോഡ്ജുകൾക്കും എളുപ്പത്തിൽ മൊബൈലിൽ കൈകാര്യം ചെയ്യാൻ കഴിയുന്ന ഓഫ്‌ലൈൻ-റെഡി ഗസ്റ്റ് രജിസ്റ്റർ ആപ്പാണ് ഇത്. ചെറിയ ലോഡ്ജുകളെ ഒരു പൊതു ബുക്കിംഗ് പ്ലാറ്റ്‌ഫോമിലേക്ക് കൊണ്ടുവരുന്നതിന്റെ ആദ്യപടിയാണിത്.
+              </p>
+              <p style={{ margin: 0, fontSize: 11.5, lineHeight: 1.4, opacity: 0.88 }}>
+                Simple, mobile-first guest &amp; room registry PWA for small hotels and lodges—built as the first step toward a shared booking platform.
+              </p>
+            </div>
+          )}
+
+          {homeInfoSection === "contacts" && (
+            <div className="login-card hotel-glass-card hotel-info-drawer">
+              <div className="small-eyebrow hotel-eyebrow">CONTACT &amp; SUPPORT</div>
+              <p style={{ margin: "4px 0 2px", fontSize: 12 }}>
+                <strong>Location:</strong> Moodadi, Kozhikode, Kerala
+              </p>
+              <p style={{ margin: "0 0 2px", fontSize: 12 }}>
+                <strong>Mobile:</strong> +919633974974
+              </p>
+              <p style={{ margin: 0, fontSize: 12 }}>
+                <strong>Email:</strong> nandistartech@gmail.com
+              </p>
+            </div>
+          )}
+
+          <div className="login-bottom hotel-caption">StarTech · Hospitality made simpler</div>
+        </div>
+      </div>
+    );
   }
+
 
   const nav = [ { id: "overview" as Tab, label: "Overview", icon: LayoutDashboard }, { id: "clients" as Tab, label: "Client setup", icon: Building2 }, { id: "bookings" as Tab, label: "Advance bookings", icon: CalendarCheck }, { id: "guests" as Tab, label: "Guest records", icon: Users }, { id: "rooms" as Tab, label: "Room status", icon: BedDouble }, { id: "team" as Tab, label: "Team / Users", icon: UserPlus }, { id: "settings" as Tab, label: "Settings", icon: Settings }, { id: "contact" as Tab, label: "Contact", icon: PhoneCall }, { id: "about" as Tab, label: "About Us", icon: Info } ];
   const heading: Record<Tab, string> = { overview: "Overview", clients: "Client Portal Setup", bookings: "Advance bookings", guests: "Guest records", rooms: "Room status", team: "Team / Users", settings: "Settings", contact: "Contact", about: "About Us" };
@@ -1265,7 +1298,7 @@ export default function HomePage() {
       <button className={tab === "rooms" ? "active" : ""} onClick={() => setTab("rooms")}><BedDouble size={20} /><span>Rooms</span></button>
       <button className={tab === "guests" ? "active" : ""} onClick={() => setTab("guests")}><Users size={20} /><span>Guests</span></button>
     </nav>}
-    {toast && <div className="toast"><CheckCircle2 size={19} />{toast}<button onClick={() => setToast("")}><X size={15} /></button></div>}
+      {toast && <div className="toast"><CheckCircle2 size={19} />{toast}<button type="button" onClick={() => setToast("")}>×</button></div>}
     {showBookingForm && <div className="modal-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) setShowBookingForm(false); }}>
       <div className="checkin-modal booking-modal">
         <div className="modal-header">
@@ -1460,6 +1493,9 @@ export default function HomePage() {
     {installModal}
   </div>;
 }
+
+
+
 
 
 
