@@ -857,11 +857,13 @@ export default function HomePage() {
         {homeInfoSection === "about" && (
           <div className="login-card" style={{ marginTop: 12 }}>
             <div className="small-eyebrow">ABOUT STARTECH</div>
-            <h3 style={{ margin: "4px 0 6px" }}>StarTech Guest Register PWA</h3>
-            <p style={{ margin: 0, fontSize: 14, lineHeight: 1.5 }}>
-              Offline-ready hospitality guest register, room status, advance bookings, checkout cleanup, and instant A4 PDF receipts designed for mobile-first front-desk operations.
+            <h3 style={{ margin: "4px 0 8px" }}>StarTech Guest Register PWA</h3>
+            <p style={{ margin: "0 0 10px", fontSize: 14, lineHeight: 1.6 }}>
+              കമ്പ്യൂട്ടർ സൗകര്യങ്ങൾ ഉപയോഗിക്കാത്ത, ഗ്രാമീണ മേഖലയിലെയും ചെറിയ രീതിയിലുള്ളതുമായ ഹോട്ടലുകൾക്കും ലോഡ്ജുകൾക്കും വളരെ എളുപ്പത്തിൽ മൊബൈലിൽ കൈകാര്യം ചെയ്യാൻ കഴിയുന്ന ഒരു ഗസ്റ്റ് രജിസ്റ്റർ ആപ്പാണ് StarTech Guest Register PWA. അതിഥികളുടെ വിവരങ്ങൾ, റൂം സ്റ്റാറ്റസ്, അഡ്വാൻസ് ബുക്കിംഗുകൾ, ചെക്ക്-ഔട്ട് ക്ലീനപ്പ്, A4 PDF രസീതുകൾ എന്നിവ സങ്കീർണ്ണതകളില്ലാതെ, ഇന്റർനെറ്റ് കുറവുള്ള സാഹചര്യങ്ങളിലും (Offline-ready) സുഗമമായി കൈകാര്യം ചെയ്യാൻ ഇത് സഹായിക്കുന്നു. ചെറിയ ലോഡ്ജുകളെയും ഹോട്ടലുകളെയും ഡിജിറ്റൽ രീതിയിലേക്ക് കൊണ്ടുവന്ന്, അവരെല്ലാം ഒത്തുചേരുന്ന ഒരു പൊതു ബുക്കിംഗ് പ്ലാറ്റ്‌ഫോം നിർമ്മിക്കുന്നതിനുള്ള ആദ്യ ചുവടുവെപ്പാണ് ഈ ആപ്പ്.
             </p>
-          </div>
+            <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.6, opacity: 0.9 }}>
+              StarTech Guest Register PWA is a simple, mobile-first guest register app built for small hotels and lodges—especially in rural areas and non-computerized setups. It makes guest entries, room status, advance bookings, checkout cleanup, and instant A4 PDF receipts effortless with offline-ready reliability, serving as the first step toward uniting small properties into a shared booking platform.
+            </p>
         )}
 
         {homeInfoSection === "contacts" && (
@@ -1454,6 +1456,7 @@ export default function HomePage() {
     {installModal}
   </div>;
 }
+
 
 
 
