@@ -1362,3 +1362,27 @@ button.admin-client-count-row:hover { background: #fbfcff; }
 
   .admin-activity-item .activity-date { text-align: left; }
 }
+
+/* StarTech PNG logo uncropped styling */
+.login-mobile-brand,
+.brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 100%;
+  overflow: visible;
+}
+
+.login-mobile-brand img,
+.brand img,
+.brand-wordmark {
+  display: block;
+  width: auto;
+  max-width: 240px;
+  max-height: 110px;
+  height: auto;
+  object-fit: contain;
+  overflow: visible;
+  border-radius: 12px;
+}

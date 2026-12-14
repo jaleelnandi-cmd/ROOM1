@@ -123,7 +123,7 @@ function Brand({ small = false }: { small?: boolean }) {
   return <div className={`brand ${small ? "brand-small" : ""}`}>
     {/* A bundled PNG keeps the reference lettering identical on every device. */}
     {/* eslint-disable-next-line @next/next/no-img-element */}
-    <img className="brand-wordmark" src="/startech-logo.png?v=4" width={512} height={512} alt="StarTech" draggable={false} />
+    <img className="brand-wordmark" src="/startech%20logo.png?v=6" width={512} height={512} alt="StarTech" draggable={false} />
   </div>;
 }
 
@@ -1414,6 +1414,7 @@ export default function HomePage() {
     {installModal}
   </div>;
 }
+
 
 
 
