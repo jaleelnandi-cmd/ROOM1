@@ -264,6 +264,13 @@ export default function HomePage() {
     return `Till ${d.toLocaleDateString("en-IN", { day: "2-digit", month: "short" })} · ${d.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}`;
   };
   const activeStayForRoom = (roomNumber: string) => activeStays.find((st) => st.room === roomNumber);
+  const formatUpToLabel = (iso?: string) => {
+    if (!iso) return "";
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return "";
+    return `Up to ${d.toLocaleDateString("en-IN", { day: "2-digit", month: "short" })} · ${d.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}`;
+  };
+  const stayForRoomTile = (roomNumber: string) => activeStays.find((st) => st.room === roomNumber);
   const upcomingBookings = bookings.filter((b) => b.status === "booked");
   const activeStays = stays.filter((s) => s.status === "active");
   const occupiedRooms = new Set(activeStays.map((s) => s.room));
