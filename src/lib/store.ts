@@ -1,4 +1,4 @@
-import { openDB } from "idb";
+﻿import { openDB } from "idb";
 
 export type Role = "super-admin" | "client" | "staff";
 export type Account = { id: string; username: string; passwordHash: string; role: Role; propertyId: string; name: string; recoveryEmail?: string; mobile?: string };
@@ -103,12 +103,12 @@ export async function loadData(): Promise<AppData> {
       const role = ((account.role as unknown as string) === "admin" ? "client" : account.role) as Role;
       const base = { ...account, role, recoveryEmail: account.recoveryEmail || "", mobile: account.mobile || "" };
       if (role === "super-admin" && (account.username.toLowerCase() === "superadmin" || account.id === "super-admin-demo")) {
-        return { ...base, username: "STARTECH77", passwordHash: await passwordHash("Nandi@2043"), name: "StarTech Admin", recoveryEmail: "nandistartech@gmail.com", mobile: "9633974974" };
+        return { ...base, username: "ADMINSTAR", passwordHash: await passwordHash("Aju@842028"), name: "StarTech Admin", recoveryEmail: "nandistartech@gmail.com", mobile: "9633974974" };
       }
       return base;
     }));
     if (!accounts.some((account) => account.role === "super-admin")) {
-      accounts.push({ id: "super-admin-demo", username: "STARTECH77", passwordHash: await passwordHash("Nandi@2043"), role: "super-admin", propertyId: stored.properties[0]?.id || "fern-house", name: "StarTech Admin", recoveryEmail: "nandistartech@gmail.com", mobile: "9633974974" });
+      accounts.push({ id: "super-admin-demo", username: "ADMINSTAR", passwordHash: await passwordHash("Aju@842028"), role: "super-admin", propertyId: stored.properties[0]?.id || "fern-house", name: "StarTech Admin", recoveryEmail: "nandistartech@gmail.com", mobile: "9633974974" });
     }
     const fallbackClientId = accounts.find((account) => account.role === "client")?.id || "admin-demo";
     return {
@@ -145,7 +145,7 @@ export async function loadData(): Promise<AppData> {
     updatedAt: new Date().toISOString(),
     properties: [{ id: propertyId, name: "The Fern House", location: "Munnar, Kerala", rooms: ["101", "102", "103", "104", "105", "106", "201", "202", "203", "204", "205", "206"], adminEmail: "nandistartech@gmail.com", clientAdminId: "admin-demo" }],
     accounts: [
-      { id: "super-admin-demo", username: "STARTECH77", passwordHash: await passwordHash("Nandi@2043"), role: "super-admin", propertyId, name: "StarTech Admin", recoveryEmail: "nandistartech@gmail.com", mobile: "9633974974" },
+      { id: "super-admin-demo", username: "ADMINSTAR", passwordHash: await passwordHash("Aju@842028"), role: "super-admin", propertyId, name: "StarTech Admin", recoveryEmail: "nandistartech@gmail.com", mobile: "9633974974" },
       { id: "admin-demo", username: "admin", passwordHash: await passwordHash("admin123"), role: "client", propertyId, name: "Alex Morgan", recoveryEmail: "admin@example.com" },
       { id: "staff-demo", username: "reception", passwordHash: await passwordHash("staff123"), role: "staff", propertyId, name: "Jamie Lee", recoveryEmail: "reception@example.com" },
     ],
