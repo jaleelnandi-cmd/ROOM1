@@ -1,0 +1,6 @@
+﻿In this Next.js TypeScript Drizzle ORM Postgres project, update the Admin Portal User Management flow so every newly created user is linked to an existing Client/Property (and its Admin):
+1. Check the users and clients database schema and add a clientId foreign key reference to users if not already present (generate/push schema changes safely).
+2. In the Add User modal/form, add a required dropdown field ("Assign to Client / Property") listing all existing clients/properties with their property name and admin/client name.
+3. Update the create-user API route and server actions to validate and save the selected clientId.
+4. In the User Management table/list, display the assigned Client/Property and Admin name for each user so it is clear which property/admin they belong to.
+5. Verify TypeScript types and ensure the build passes without breaking existing client creation or login flows.
