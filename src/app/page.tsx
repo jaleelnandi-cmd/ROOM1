@@ -863,7 +863,7 @@ export default function HomePage() {
               <span className="hotel-room-pill">ROOMS · LODGE · REGISTRY</span>
             </div>
             <div className="small-eyebrow hotel-eyebrow">CLASSIC HOSPITALITY SUITE</div>
-            <h2><div className="mobile-top-app-bar" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "10px 4px 14px", borderBottom: "1px solid #f1f5f9", marginBottom: "14px" }}><span style={{ fontWeight: 800, fontSize: "15px", color: "#0f172a", letterSpacing: "0.02em" }}>StarTech</span><a href="#login-form-start" style={{ fontSize: "12px", fontWeight: 700, color: "#0f172a", textDecoration: "none", padding: "5px 10px", borderRadius: "999px", background: "#f1f5f9" }}>Login</a></div><div id="login-form-start" />Sign in to StarTech</h2>
+            <h2><div className="mobile-top-app-bar" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "10px 4px 14px", borderBottom: "1px solid #f1f5f9", marginBottom: "14px" }}><span style={{ fontWeight: 800, fontSize: "15px", color: "#0f172a", letterSpacing: "0.02em" }}>StarTech</span><a href="#login-form-start" style={{ fontSize: "12px", fontWeight: 700, color: "#0f172a", textDecoration: "none", padding: "5px 10px", borderRadius: "6px", background: "#f1f5f9" }}>Login</a></div><div id="login-form-start" />Sign in to StarTech</h2>
             <p>Enter your username or mobile number and password to open your workspace.</p>
 
             <form onSubmit={login}>
