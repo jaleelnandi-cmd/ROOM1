@@ -257,6 +257,13 @@ export default function HomePage() {
   const visibleAccounts = !data || !user ? [] : isSuperAdmin ? data.accounts : isClient ? data.accounts.filter((a) => a.id === user.id || (a.role === "staff" && visibleProperties.some((p) => p.id === a.propertyId))) : data.accounts.filter((a) => a.id === user.id);
   const stays = useMemo(() => data?.stays.filter((s) => s.propertyId === property?.id).sort((a, b) => new Date(b.checkIn).getTime() - new Date(a.checkIn).getTime()) || [], [data, property?.id]);
   const bookings = useMemo(() => data?.bookings.filter((b) => b.propertyId === property?.id).sort((a, b) => new Date(a.arrival).getTime() - new Date(b.arrival).getTime()) || [], [data, property?.id]);
+  const formatTillLabel = (iso?: string) => {
+    if (!iso) return "";
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return "";
+    return `Till ${d.toLocaleDateString("en-IN", { day: "2-digit", month: "short" })} · ${d.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}`;
+  };
+  const activeStayForRoom = (roomNumber: string) => activeStays.find((st) => st.room === roomNumber);
   const upcomingBookings = bookings.filter((b) => b.status === "booked");
   const activeStays = stays.filter((s) => s.status === "active");
   const occupiedRooms = new Set(activeStays.map((s) => s.room));
