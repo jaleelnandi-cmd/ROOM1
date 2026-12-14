@@ -1,0 +1,21 @@
+﻿Update the StarTech Guest Register PWA (Next.js App Router, TypeScript, Drizzle ORM, IndexedDB, /api/email) to harden Admin authentication and lock Admin access to trusted devices with Email OTP verification:
+
+1. Reset / Enforce Admin Credentials:
+   - Set default/configured Admin User ID to `ADMINSTAR` and Admin Password to `Aju@842028` (supporting environment variables `ADMIN_USER_ID`, `ADMIN_PASSWORD`, and `ADMIN_OTP_EMAIL` defaulting to `nandistartech@gmail.com`).
+   - Ensure existing/seeded admin credentials and login validation in the app use `ADMINSTAR` and `Aju@842028` cleanly without breaking TypeScript or existing offline-first / IndexedDB / A4 PDF receipt / room & guest register features.
+
+2. Trusted Device Lock (1-2 Regular Devices):
+   - Generate and persist a unique `startech_device_id` in browser storage (`localStorage` / IndexedDB) for each device/browser.
+   - Maintain a list/config of trusted admin devices (maximum 2 regular devices by default, e.g., primary laptop + primary mobile, with a clear way inside the Admin workspace to view current device ID, trust/add up to 2 devices, or revoke/remove a device).
+   - When `ADMINSTAR` signs in with `Aju@842028` from a device already in the trusted devices list, grant immediate access to the Admin workspace (preserving offline functionality).
+
+3. Email OTP Confirmation for Unrecognized / New Devices:
+   - If `ADMINSTAR` logs in from a device NOT in the trusted devices list:
+     * Do NOT open the Admin workspace directly.
+     * Generate a 6-digit numeric OTP with a clear expiration window (e.g., 5 minutes) and send it via `/api/email` to the configured admin email (`nandistartech@gmail.com` or `ADMIN_OTP_EMAIL`).
+     * Show a clean OTP verification step/modal on the sign-in screen where the user enters the 6-digit OTP received by email.
+     * Only after valid OTP confirmation, allow entry into the Admin workspace and optionally offer to register/trust that device (respecting the 1-2 trusted device limit).
+     * Handle offline state gracefully: if the device is offline and not trusted, show a clear message in English/Malayalam that internet connection is required to send/verify the Email OTP, while keeping non-admin offline features working.
+
+4. Quality & Build Verification:
+   - Keep mobile-first UI proportions intact, avoid TypeScript or Turbopack errors, and verify everything compiles cleanly with `npm run build`.
