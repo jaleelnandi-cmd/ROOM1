@@ -1,0 +1,25 @@
+﻿const fs = require("fs");
+const p = "src/app/page.tsx";
+let s = fs.readFileSync(p, "utf8");
+
+const startStr = '<div className="form-section-label"><span>01</span> Guest & stay dates</div>';
+const altStartStr = '<div className="form-section-label"><span>01</span> Guest information</div>';
+const endStr = '<div className="form-section-label section-spaced"><span>02</span> Guest ID & live photos';
+
+const sIdx = s.indexOf(startStr) !== -1 ? s.indexOf(startStr) : s.indexOf(altStartStr);
+const eIdx = s.indexOf(endStr, sIdx);
+
+if (sIdx === -1 || eIdx === -1) {
+  console.error("Could not find booking form section markers");
+  process.exit(1);
+}
+
+const replacement = <div className="form-section-label"><span>01</span> Guest & stay dates</div><div className="form-grid"><div className="field"><label>Guest name <em>*</em></label><input value={bookingForm.name} onChange={(e) => changeBookingForm("name", e.target.value)} placeholder="Full name" required /></div><div className="field"><label>Mobile number <em>*</em></label><input type="tel" value={bookingForm.mobile} onChange={(e) => changeBookingForm("mobile", e.target.value)} placeholder="Mobile number" required /></div><div className="field"><label>Arrival / check-in <em>*</em></label><input type="datetime-local" value={toLocalInput(bookingForm.arrival)} onChange={(e) => changeBookingForm("arrival", new Date(e.target.value).toISOString())} required /></div><div className="field"><label>Departure / check-out <em>*</em></label><input type="datetime-local" value={toLocalInput(bookingForm.departure)} onChange={(e) => changeBookingForm("departure", new Date(e.target.value).toISOString())} required /></div><div className="field"><label>Nationality <span className="optional-label">OPTIONAL</span></label><input value={bookingForm.nationality || ""} onChange={(e) => changeBookingForm("nationality", e.target.value)} placeholder="Indian / foreigner / other" list="nationality-options-booking" /></div><div className="field"><label>Total number of guests</label><input type="number" min="1" max="50" value={bookingForm.guests} onChange={(e) => changeBookingForm("guests", e.target.value)} /></div><div className="field field-wide"><label>Rooms for this one guest <em>*</em> <span className="optional-label">AVAILABLE FOR SELECTED DATES</span></label><div className="multi-room-list">{bookingRoomRows.map((room, index) => { const isRoomBookedForDates = (r: string) => Boolean(r && upcomingBookings.some((b) => bookingRooms(b).includes(r) && overlaps(bookingForm.arrival, bookingForm.departure, b.arrival, b.departure))); return <div className="multi-room-row" key={index}><span className="multi-room-label"><BedDouble size={16} /> Room {index + 1}</span><select value={room} onChange={(e) => setBookingRoomAt(index, e.target.value)} required={index === 0} aria-label={\Booking room \\}><option value="">Select available room</option>{property?.rooms.filter((candidate) => candidate === room || !bookingForm.rooms.includes(candidate)).map((candidate) => { const taken = isRoomBookedForDates(candidate); return <option key={candidate} value={candidate}>Room {candidate}{taken ? " (Booked on these dates)" : ""}</option>; })}</select>{bookingRoomRows.length > 1 && <button type="button" className="remove-room-btn" onClick={() => removeBookingRoomAt(index)}><X size={15} /> Remove</button>}</div>; })}</div><button type="button" className="add-room-btn" onClick={addBookingRoomRow}><Plus size={16} /> Add another room</button>{bookingForm.rooms.filter((r) => Boolean(r) && upcomingBookings.some((b) => bookingRooms(b).includes(r) && overlaps(bookingForm.arrival, bookingForm.departure, b.arrival, b.departure))).length > 0 && <small style={{ color: "#b91c1c", fontWeight: 600 }}>One or more selected rooms are already booked for the chosen dates. Pick another room or change dates.</small>}<small>{bookingForm.rooms.filter(Boolean).length ? \\ room\ selected for this one guest: \\ : "Choose arrival & departure dates above, then pick available room(s) for this guest."}</small></div></div><datalist id="nationality-options-booking"><option value="Indian" /><option value="Foreigner" /><option value="NRI" /><option value="Other" /></datalist>;
+
+const oldDatesSection = <div className="form-section-label section-spaced"><span>03</span> Booking dates</div><div className="form-grid"><div className="field"><label>Arrival / check-in <em>*</em></label><input type="datetime-local" value={toLocalInput(bookingForm.arrival)} onChange={(e) => changeBookingForm("arrival", new Date(e.target.value).toISOString())} required /></div><div className="field"><label>Departure / check-out <em>*</em></label><input type="datetime-local" value={toLocalInput(bookingForm.departure)} onChange={(e) => changeBookingForm("departure", new Date(e.target.value).toISOString())} required /></div></div>;
+
+s = s.slice(0, sIdx) + replacement + s.slice(eIdx);
+s = s.replace(oldDatesSection, "");
+
+fs.writeFileSync(p, s, "utf8");
+console.log("Moved booking dates above rooms and added date-overlap indicator!");
