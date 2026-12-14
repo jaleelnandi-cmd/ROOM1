@@ -414,3 +414,18 @@
   color: rgba(245, 226, 184, 0.72);
   margin-top: 2px;
 }
+
+/* Modern-classical warm hotel corridor / foyer backdrop */
+.login-shell,
+.auth-screen,
+.login-page {
+  position: relative;
+  background-color: #0e0b08;
+  background-image:
+    radial-gradient(ellipse 36% 52% at 50% 42%, rgba(245, 196, 110, 0.22) 0%, rgba(168, 112, 36, 0.08) 55%, transparent 78%),
+    radial-gradient(circle at 18% 28%, rgba(212, 158, 72, 0.14) 0%, transparent 45%),
+    radial-gradient(circle at 82% 28%, rgba(212, 158, 72, 0.14) 0%, transparent 45%),
+    conic-gradient(from 90deg at 50% 38%, rgba(255, 214, 138, 0.07), rgba(14, 11, 8, 0.92) 25%, rgba(14, 11, 8, 0.92) 75%, rgba(255, 214, 138, 0.07)),
+    linear-gradient(180deg, #16100a 0%, #24190e 42%, #120d08 100%);
+  background-attachment: fixed;
+}
