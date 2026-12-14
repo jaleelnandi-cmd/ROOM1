@@ -846,6 +846,45 @@ export default function HomePage() {
           {isInstalled && <div className="install-done" style={{ marginTop: 14 }}><CheckCircle2 size={16} /> StarTech is installed on this device.</div>}
         </div>
         <div className="login-bottom">StarTech · Hospitality made simpler</div>
+
+        <div className="home-quick-links" style={{ display: "flex", gap: 8, justifyContent: "center", flexWrap: "wrap", marginTop: 12 }}>
+          <button type="button" className="btn-secondary" style={{ minHeight: 44, padding: "8px 14px", fontSize: 13 }} onClick={() => setHomeInfoSection(homeInfoSection === "about" ? "none" : "about")}>About</button>
+          <button type="button" className="btn-secondary" style={{ minHeight: 44, padding: "8px 14px", fontSize: 13 }} onClick={() => setHomeInfoSection(homeInfoSection === "contacts" ? "none" : "contacts")}>Contacts</button>
+          <button type="button" className="btn-secondary" style={{ minHeight: 44, padding: "8px 14px", fontSize: 13 }} onClick={() => { setHomeInfoSection("admin"); usernameInputRef.current?.focus(); }}>Admin Login</button>
+        </div>
+
+        {homeInfoSection === "about" && (
+          <div className="login-card" style={{ marginTop: 12 }}>
+            <div className="small-eyebrow">ABOUT STARTECH</div>
+            <h3 style={{ margin: "4px 0 6px" }}>StarTech Guest Register PWA</h3>
+            <p style={{ margin: 0, fontSize: 14, lineHeight: 1.5 }}>
+              Offline-ready hospitality guest register, room status, advance bookings, checkout cleanup, and instant A4 PDF receipts designed for mobile-first front-desk operations.
+            </p>
+          </div>
+        )}
+
+        {homeInfoSection === "contacts" && (
+          <div className="login-card" style={{ marginTop: 12 }}>
+            <div className="small-eyebrow">CONTACT & SUPPORT</div>
+            <h3 style={{ margin: "4px 0 6px" }}>Get in Touch</h3>
+            <p style={{ margin: "0 0 6px", fontSize: 14 }}>
+              <strong>Location:</strong> Moodadi, Kozhikode, Kerala, India
+            </p>
+            <p style={{ margin: 0, fontSize: 14 }}>
+              <strong>Support Email:</strong> nandistartech@gmail.com
+            </p>
+          </div>
+        )}
+
+        {homeInfoSection === "admin" && (
+          <div className="login-card" style={{ marginTop: 12 }}>
+            <div className="small-eyebrow">ADMIN ACCESS</div>
+            <h3 style={{ margin: "4px 0 6px" }}>Administrator Sign In</h3>
+            <p style={{ margin: 0, fontSize: 14, lineHeight: 1.5 }}>
+              Enter your administrator username or mobile number and password in the sign-in form above to open the admin workspace.
+            </p>
+          </div>
+        )}
       </div>
 
 
@@ -1414,6 +1453,7 @@ export default function HomePage() {
     {installModal}
   </div>;
 }
+
 
 
 
