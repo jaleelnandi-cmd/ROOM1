@@ -132,6 +132,8 @@ export default function HomePage() {
   const [guestFilter, setGuestFilter] = useState<"all" | "active" | "checked-out">("all");
   const [loginName, setLoginName] = useState("");
   const [loginPassword, setLoginPassword] = useState("");
+  const [rememberDevice, setRememberDevice] = useState(true);
+  const [deviceAccountId, setDeviceAccountId] = useState<string | null>(null);
   const [loginError, setLoginError] = useState("");
   const [portal, setPortal] = useState<Portal>("client");
   const [showRecovery, setShowRecovery] = useState(false);
@@ -178,6 +180,12 @@ export default function HomePage() {
       setData(loaded); setActivePropertyId(loaded.properties[0]?.id || "");
       const existing = localStorage.getItem("staywise-session");
       if (existing && loaded.accounts.some((a) => a.id === existing)) setUserId(existing);
+      const savedDeviceId = localStorage.getItem("staywise-device-user");
+      const matchedDeviceAccount = savedDeviceId ? loaded.accounts.find((a) => a.id === savedDeviceId) : null;
+      if (matchedDeviceAccount) {
+        setDeviceAccountId(matchedDeviceAccount.id);
+        setLoginName((prev) => prev || matchedDeviceAccount.username);
+      }
       else setShowRolePicker(true);
     }).catch(() => setToast("Unable to open local storage. Check browser permissions."));
     setOnline(navigator.onLine);
@@ -374,7 +382,33 @@ export default function HomePage() {
       setLoginError(`This account belongs to the ${correctPortal}. We switched the selection â€” press Sign in again to continue.`);
       return;
     }
+    if (rememberDevice) {
+      localStorage.setItem("staywise-device-user", found.id);
+      setDeviceAccountId(found.id);
+    } else {
+      localStorage.removeItem("staywise-device-user");
+      setDeviceAccountId(null);
+    }
     setUserId(found.id); setActivePropertyId(found.propertyId); localStorage.setItem("staywise-session", found.id); setLoginError(""); setLoginPassword(""); setTab("overview"); setShowRolePicker(false);
+  };
+  const continueOnThisDevice = () => {
+    if (!data || !deviceAccountId) return;
+    const account = data.accounts.find((a) => a.id === deviceAccountId);
+    if (!account) { localStorage.removeItem("staywise-device-user"); setDeviceAccountId(null); return; }
+    const targetPortal: Portal = account.role === "super-admin" ? "admin" : account.role === "client" ? "client" : "user";
+    setPortal(targetPortal);
+    setUserId(account.id);
+    setActivePropertyId(account.propertyId || data.properties[0]?.id || "");
+    localStorage.setItem("staywise-session", account.id);
+    setLoginError("");
+    setLoginPassword("");
+    setTab("overview");
+    setShowRolePicker(false);
+  };
+  const forgetThisDevice = () => {
+    localStorage.removeItem("staywise-device-user");
+    setDeviceAccountId(null);
+    setLoginName("");
   };
   const logout = () => { localStorage.removeItem("staywise-session"); localStorage.setItem("staywise-visited", "1"); setUserId(null); setIsMenuOpen(false); setTab("overview"); setShowRolePicker(true); };
   const openPortalLogin = (target: Portal) => { localStorage.removeItem("staywise-session"); localStorage.setItem("staywise-visited", "1"); setPortal(target); setLoginError(""); setLoginName(""); setLoginPassword(""); setUserId(null); setIsMenuOpen(false); setTab("overview"); setShowRolePicker(false); };
@@ -860,6 +894,22 @@ export default function HomePage() {
                 />
               </label>
               {loginError && <div className="form-error">{loginError}</div>}
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, marginTop: 2, fontSize: 11.5 }}>
+                <label style={{ display: "inline-flex", alignItems: "center", gap: 6, flexDirection: "row", cursor: "pointer", fontWeight: 600 }}>
+                  <input type="checkbox" checked={rememberDevice} onChange={(e) => setRememberDevice(e.target.checked)} style={{ width: 14, height: 14, minHeight: 14, margin: 0 }} />
+                  <span>Remember this device</span>
+                </label>
+                {deviceAccountId && (
+                  <button type="button" onClick={forgetThisDevice} style={{ border: 0, background: "transparent", color: "#64748b", textDecoration: "underline", fontSize: 11, padding: 0 }}>
+                    Forget
+                  </button>
+                )}
+              </div>
+              {deviceAccountId && data?.accounts.some((a) => a.id === deviceAccountId) && (
+                <button type="button" className="btn-secondary" onClick={continueOnThisDevice} style={{ width: "100%", height: 34, minHeight: 34, fontSize: 11.5, justifyContent: "center" }}>
+                  Continue on this device (@{data.accounts.find((a) => a.id === deviceAccountId)?.username})
+                </button>
+              )}
               <button className="btn-primary login-submit hotel-gold-btn" type="submit">
                 Sign in <ArrowRight size={16} />
               </button>
