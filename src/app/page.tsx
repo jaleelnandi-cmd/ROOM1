@@ -828,6 +828,7 @@ export default function HomePage() {
           <div className="login-mobile-brand hotel-brand-plate">
             <Brand />
           </div>
+          <p className="hotel-tagline-top">Hospitality made simpler</p>
           <h1 className="registry-heading">Room, Lodge, Registry</h1>
           <div className="login-card hotel-glass-card">
             <div className="hotel-card-top">
@@ -911,8 +912,7 @@ export default function HomePage() {
               </p>
             </div>
           )}
-          <div className="login-bottom hotel-caption">Hospitality made simpler</div>
-        </div>
+          </div>
       </div>
     );
   }
