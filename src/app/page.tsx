@@ -845,7 +845,7 @@ export default function HomePage() {
         <div className="small-modal-body">
           <div className="install-option">
             <div className="install-option-head">
-              <span className="settings-icon"><Smartphone size={20} />
+              <span className="settings-icon"><Smartphone size={20} /></span>
               <div>
                 <strong>One tap install (Chrome / Edge on Android &amp; desktop)</strong>
                 <p>Installs the single unified StarTech PWA with its own icon and window.</p>
@@ -1164,7 +1164,7 @@ export default function HomePage() {
         </button>
       </div>
       {isStaff && <section className="panel portal-switch-panel" aria-label="Switch StarTech workspace">
-        <div className="portal-switch-copy"><span className="settings-icon"><Smartphone size={20} /><div><h2>Switch workspace</h2><p>Switch to Client App or Admin Portal inside this unified StarTech PWA.</p></div></div>
+        <div className="portal-switch-copy"><span className="settings-icon"><Smartphone size={20} /></span><div><h2>Switch workspace</h2><p>Switch to Client App or Admin Portal inside this unified StarTech PWA.</p></div></div>
         <div className="portal-switch-links">
           <button type="button" className="btn-secondary portal-switch-link" onClick={() => openPortalLogin("client")}><Building2 size={17} /> Client App <ArrowRight size={15} /></button>
           <button type="button" className="btn-primary portal-switch-link" onClick={() => openPortalLogin("admin")}><ShieldCheck size={17} /> Admin Portal <ArrowRight size={15} /></button>
