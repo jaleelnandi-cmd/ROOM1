@@ -828,6 +828,7 @@ export default function HomePage() {
           <div className="login-mobile-brand hotel-brand-plate">
             <Brand />
           </div>
+          <h1 className="registry-heading">Room, Lodge, Registry</h1>
           <div className="login-card hotel-glass-card">
             <div className="hotel-card-top">
               <div className="login-icon hotel-brass-badge"><ShieldCheck size={20} /></div>

@@ -1465,3 +1465,157 @@ html, body {
     padding-bottom: 8px !important;
   }
 }
+
+/* --- Uniform View, Underlined Dark-Blue Top Heading & Zero Overlap --- */
+.login-page.hotel-corridor-stage {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  min-height: 100dvh !important;
+  padding: 10px 12px 18px !important;
+  gap: 6px !important;
+}
+
+.login-page.hotel-corridor-stage .login-form-side {
+  width: 100% !important;
+  max-width: 440px !important;
+  margin: 0 auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+}
+
+.login-page.hotel-corridor-stage .login-mobile-brand.hotel-brand-plate,
+.login-page.hotel-corridor-stage .hotel-brand-plate {
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  width: 100% !important;
+  margin: 0 auto 2px !important;
+  padding: 2px 0 !important;
+}
+
+.login-page.hotel-corridor-stage .hotel-brand-plate img,
+.login-page.hotel-corridor-stage .hotel-brand-plate svg {
+  display: block !important;
+  margin: 0 auto !important;
+  max-height: 36px !important;
+  width: auto !important;
+}
+
+.login-page.hotel-corridor-stage .registry-heading {
+  display: block !important;
+  width: fit-content !important;
+  margin: 2px auto 8px !important;
+  padding: 0 2px 3px !important;
+  color: #1e3a8a !important;
+  border-bottom: 2px solid #1e3a8a !important;
+  font-size: 18px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.02em !important;
+  text-align: center !important;
+  background: transparent !important;
+  position: relative !important;
+  z-index: 3 !important;
+}
+
+.login-page.hotel-corridor-stage .login-card.hotel-glass-card,
+.login-page.hotel-corridor-stage .login-card {
+  width: 100% !important;
+  max-width: 440px !important;
+  padding: 12px 14px !important;
+  border-radius: 14px !important;
+  position: relative !important;
+  z-index: 2 !important;
+}
+
+.login-page.hotel-corridor-stage .user-signin-title {
+  font-size: 18px !important;
+  font-weight: 700 !important;
+  margin: 2px 0 3px !important;
+  line-height: 1.2 !important;
+}
+
+.login-page.hotel-corridor-stage .login-card p {
+  font-size: 12px !important;
+  line-height: 1.3 !important;
+  margin: 0 0 8px !important;
+}
+
+.login-page.hotel-corridor-stage .login-card form {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 6px !important;
+}
+
+.login-page.hotel-corridor-stage .login-card input {
+  min-height: 36px !important;
+  height: 36px !important;
+  padding: 4px 10px !important;
+  font-size: 13.5px !important;
+}
+
+.login-page.hotel-corridor-stage .login-card button[type="submit"],
+.login-page.hotel-corridor-stage .login-card .btn-primary {
+  min-height: 38px !important;
+  height: 38px !important;
+  margin-top: 2px !important;
+  margin-bottom: 4px !important;
+  position: relative !important;
+  z-index: 2 !important;
+}
+
+.login-page.hotel-corridor-stage .forgot-link {
+  display: block !important;
+  position: relative !important;
+  clear: both !important;
+  margin-top: 8px !important;
+  margin-bottom: 6px !important;
+  padding-top: 2px !important;
+  font-size: 12px !important;
+  line-height: 1.35 !important;
+  text-align: center !important;
+  z-index: 3 !important;
+}
+
+.login-page.hotel-corridor-stage .hotel-footer-bar,
+.login-page.hotel-corridor-stage .home-quick-links {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  justify-content: center !important;
+  align-items: center !important;
+  gap: 6px !important;
+  width: 100% !important;
+  max-width: 440px !important;
+  margin: 8px auto 4px !important;
+  padding: 0 !important;
+  position: relative !important;
+  clear: both !important;
+  z-index: 4 !important;
+}
+
+.login-page.hotel-corridor-stage .hotel-info-drawer {
+  width: 100% !important;
+  max-width: 440px !important;
+  margin: 6px auto !important;
+  padding: 10px 12px !important;
+  position: relative !important;
+  clear: both !important;
+  z-index: 4 !important;
+}
+
+.login-page.hotel-corridor-stage .hotel-caption,
+.login-page.hotel-corridor-stage .login-bottom {
+  display: block !important;
+  width: 100% !important;
+  max-width: 440px !important;
+  margin: 8px auto 0 !important;
+  padding: 4px 0 8px !important;
+  position: relative !important;
+  clear: both !important;
+  text-align: center !important;
+  font-size: 11px !important;
+  line-height: 1.3 !important;
+  z-index: 2 !important;
+}
