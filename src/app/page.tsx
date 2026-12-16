@@ -949,7 +949,7 @@ export default function HomePage() {
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, marginTop: 2, fontSize: 11.5 }}>
                 <label style={{ display: "inline-flex", alignItems: "center", gap: 6, flexDirection: "row", cursor: "pointer", fontWeight: 600 }}>
                   <input type="checkbox" checked={rememberDevice} onChange={(e) => setRememberDevice(e.target.checked)} style={{ width: 14, height: 14, minHeight: 14, margin: 0 }} />
-                  <span>Remember this device
+                  <span>Remember this device</span>
                 </label>
                 {deviceAccountId && (
                   <button type="button" onClick={forgetThisDevice} style={{ border: 0, background: "transparent", color: "#64748b", textDecoration: "underline", fontSize: 11, padding: 0 }}>
