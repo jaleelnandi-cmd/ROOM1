@@ -751,7 +751,6 @@ export default function HomePage() {
       <div className="small-modal install-modal">
         <div className="modal-header">
           <div>
-            <h1 className="registry-heading">ROOMS · LODGE · REGISTRY</h1>
             <h2>Install StarTech</h2>
             <p>Add StarTech to your home screen and keep working without a connection.</p>
           </div>
@@ -833,7 +832,6 @@ export default function HomePage() {
             <div className="hotel-card-top">
               <div className="login-icon hotel-brass-badge"><ShieldCheck size={20} /></div>
             </div>
-            <h1 className="registry-heading">Room, Lodge, Registry</h1>
             <h2 className="user-signin-title">Sign in</h2>
             <p>Enter your username or mobile number and password to continue.</p>
             <form onSubmit={login}>
