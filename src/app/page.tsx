@@ -871,7 +871,7 @@ export default function HomePage() {
           </div>
           <div className="install-option">
             <div className="install-option-head">
-              <span className="settings-icon"><CloudOff size={20} />
+              <span className="settings-icon"><CloudOff size={20} /></span>
               <div>
                 <strong>Offline ready</strong>
                 <p>Guest records, bookings, receipts and ID photos are stored on this device with IndexedDB and cached by the service worker.</p>
