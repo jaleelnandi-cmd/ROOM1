@@ -833,9 +833,9 @@ export default function HomePage() {
             <div className="hotel-card-top">
               <div className="login-icon hotel-brass-badge"><ShieldCheck size={20} /></div>
             </div>
-            <div className="small-eyebrow hotel-eyebrow">CLASSIC HOSPITALITY SUITE</div>
-            <h2>Sign in to StarTech</h2>
-            <p>Enter your username or mobile number and password to open your workspace.</p>
+            <h1 className="registry-heading">Room, Lodge, Registry</h1>
+            <h2 className="user-signin-title">Sign in</h2>
+            <p>Enter your username or mobile number and password to continue.</p>
             <form onSubmit={login}>
               <label>
                 Username or Mobile
@@ -882,7 +882,7 @@ export default function HomePage() {
               </div>
             )}
           </div>
-          <div className="home-quick-links hotel-footer-bar">
+          <div className="home-quick-links hotel-footer-bar compact-footer-flow">
             <button type="button" className="hotel-chip-btn" onClick={() => setHomeInfoSection(homeInfoSection === "about" ? "none" : "about")}>About</button>
             <button type="button" className="hotel-chip-btn" onClick={() => setHomeInfoSection(homeInfoSection === "contacts" ? "none" : "contacts")}>Contacts</button>
             <button type="button" className="hotel-chip-btn" onClick={() => { setHomeInfoSection("none"); usernameInputRef.current?.focus(); }}>Admin Login</button>

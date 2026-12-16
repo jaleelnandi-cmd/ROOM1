@@ -1295,3 +1295,94 @@ html, body {
     text-align: center !important;
   }
 }
+
+/* --- Room, Lodge, Registry Heading, Sign in & Compact Continuous Footer --- */
+.registry-heading {
+  font-size: 20px !important;
+  font-weight: 800 !important;
+  color: #111827 !important;
+  margin: 0 0 2px !important;
+  line-height: 1.2 !important;
+}
+
+.user-signin-title {
+  font-size: 20px !important;
+  font-weight: 700 !important;
+  margin: 2px 0 4px !important;
+  line-height: 1.2 !important;
+}
+
+.compact-footer-flow {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  justify-content: center !important;
+  align-items: center !important;
+  gap: 6px !important;
+  margin: 4px 0 0 !important;
+  padding: 0 !important;
+}
+
+@media (max-width: 640px) {
+  .login-page.hotel-corridor-stage,
+  .login-page {
+    min-height: 100dvh !important;
+    padding: 8px 10px 12px !important;
+    gap: 4px !important;
+    justify-content: flex-start !important;
+  }
+
+  .login-page.hotel-corridor-stage .hotel-brand-plate img {
+    max-height: 36px !important;
+    width: auto !important;
+  }
+
+  .login-page.hotel-corridor-stage .login-card.hotel-glass-card,
+  .login-page.hotel-corridor-stage .login-card {
+    padding: 10px 12px !important;
+    border-radius: 14px !important;
+  }
+
+  .login-page.hotel-corridor-stage .registry-heading {
+    font-size: 18px !important;
+  }
+
+  .login-page.hotel-corridor-stage .user-signin-title {
+    font-size: 17px !important;
+    margin: 1px 0 2px !important;
+  }
+
+  .login-page.hotel-corridor-stage .login-card p {
+    font-size: 11.5px !important;
+    line-height: 1.25 !important;
+    margin: 0 0 6px !important;
+  }
+
+  .login-page.hotel-corridor-stage .login-card form {
+    gap: 5px !important;
+  }
+
+  .login-page.hotel-corridor-stage .login-card input {
+    min-height: 34px !important;
+    height: 34px !important;
+    padding: 4px 10px !important;
+    font-size: 13px !important;
+  }
+
+  .login-page.hotel-corridor-stage .login-card button[type="submit"],
+  .login-page.hotel-corridor-stage .login-card .btn-primary {
+    min-height: 36px !important;
+    height: 36px !important;
+    font-size: 14px !important;
+  }
+
+  .login-page.hotel-corridor-stage .hotel-info-drawer {
+    margin-top: 4px !important;
+    padding: 8px 10px !important;
+  }
+
+  .login-page.hotel-corridor-stage .hotel-caption {
+    margin-top: 2px !important;
+    padding-bottom: 4px !important;
+    font-size: 10px !important;
+  }
+}
