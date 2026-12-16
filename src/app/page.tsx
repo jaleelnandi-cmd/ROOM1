@@ -861,7 +861,7 @@ export default function HomePage() {
           </div>
           <div className="install-option">
             <div className="install-option-head">
-              <span className="settings-icon"><Home size={20} />
+              <span className="settings-icon"><Home size={20} /></span>
               <div>
                 <strong>iPhone &amp; iPad (Safari)</strong>
                 <p>Apple installs PWAs from Safari rather than a browser prompt.</p>
