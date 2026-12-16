@@ -370,18 +370,20 @@ export default function HomePage() {
     } catch { setRecoveryMessage("Could not send recovery email right now. Try again when online."); }
     finally { setRecoveryBusy(false); }
   };
+
+  const isAdminTheme = portal === "admin" || user?.role === "super-admin";
+  const adminSurfaceStyle = isAdminTheme ? { backgroundColor: "#fff1f2", borderColor: "#fecdd3" } : undefined;
   const login = async (event: FormEvent) => {
     event.preventDefault(); if (!data) return;
     const hash = await passwordHash(loginPassword);
     const found = data.accounts.find((a) => a.username.toLowerCase() === loginName.trim().toLowerCase() && a.passwordHash === hash);
     if (!found) { setLoginError("That username or password doesn’t look right."); return; }
-    const expectedRole = portal === "admin" ? "super-admin" : portal === "client" ? "client" : "staff";
-    if (found.role !== expectedRole) {
-      const correctPortal = found.role === "super-admin" ? "Admin Portal" : found.role === "client" ? "Client App" : "User App";
-      setPortal(found.role === "super-admin" ? "admin" : found.role === "client" ? "client" : "user");
-      setLoginError(`This account belongs to the ${correctPortal}. We switched the selection â€” press Sign in again to continue.`);
+    if (found.role === "super-admin" && portal !== "admin") {
+      setLoginError("Please use Admin Login below to access the Admin page.");
       return;
     }
+    const resolvedPortal: Portal = found.role === "super-admin" ? "admin" : found.role === "client" ? "client" : "user";
+    setPortal(resolvedPortal);
     if (rememberDevice) {
       localStorage.setItem("staywise-device-user", found.id);
       setDeviceAccountId(found.id);
@@ -858,13 +860,13 @@ export default function HomePage() {
           </div>
           <div className="corridor-vignette" />
         </div>
-        <div className="login-form-side">
+        <div className="login-form-side" style={isAdminTheme ? { backgroundColor: "#fff1f2" } : undefined}>
           <div className="login-mobile-brand hotel-brand-plate">
             <Brand />
           </div>
           <p className="hotel-tagline-top">Hospitality made simpler</p>
           <h1 className="registry-heading">Room, Lodge, Registry</h1>
-          <div className="login-card hotel-glass-card">
+          <div className="login-card hotel-glass-card" style={adminSurfaceStyle}>
             <div className="hotel-card-top">
               <div className="login-icon hotel-brass-badge"><ShieldCheck size={20} /></div>
             </div>
@@ -935,7 +937,7 @@ export default function HomePage() {
           <div className="home-quick-links hotel-footer-bar compact-footer-flow">
             <button type="button" className="hotel-chip-btn" onClick={() => setHomeInfoSection(homeInfoSection === "about" ? "none" : "about")}>About</button>
             <button type="button" className="hotel-chip-btn" onClick={() => setHomeInfoSection(homeInfoSection === "contacts" ? "none" : "contacts")}>Contacts</button>
-            <button type="button" className="hotel-chip-btn" onClick={() => { setHomeInfoSection("none"); usernameInputRef.current?.focus(); }}>Admin Login</button>
+            <button type="button" className="hotel-chip-btn" onClick={() => { setPortal("admin"); setLoginError(""); setHomeInfoSection("none"); usernameInputRef.current?.focus(); }}>Admin Login</button>
           </div>
           {homeInfoSection === "about" && (
             <div className="login-card hotel-glass-card hotel-info-drawer">
@@ -993,7 +995,7 @@ export default function HomePage() {
     setBookingFilter("all");
     window.setTimeout(() => bookingListRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
   };
-  return <div className="app-shell">
+  return <div className="app-shell" style={isAdminTheme ? { backgroundColor: "#fff1f2" } : undefined}>
     <aside id="app-sidebar" className={`sidebar ${isMenuOpen ? "sidebar-open" : "sidebar-collapsed"}`} aria-hidden={!isMenuOpen}>
       <div className="sidebar-top">
         <div className="sidebar-brand-lockup">
