@@ -819,7 +819,7 @@ export default function HomePage() {
               <input type="email" required value={recoveryEmail} onChange={(e) => setRecoveryEmail(e.target.value)} placeholder="recovery@example.com" />
             </div>
             <div className="field">
-              <label>Username / User ID <span className="optional-label">OPTIONAL</label>
+              <label>Username / User ID <span className="optional-label">OPTIONAL</span></label>
               <input value={recoveryIdentifier} onChange={(e) => setRecoveryIdentifier(e.target.value)} placeholder="e.g. LAMYA123" />
             </div>
             {recoveryMessage && <div className="info-banner">{recoveryMessage}</div>}
