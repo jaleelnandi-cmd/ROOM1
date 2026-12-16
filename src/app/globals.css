@@ -1619,3 +1619,152 @@ html, body {
   line-height: 1.3 !important;
   z-index: 2 !important;
 }
+
+/* --- Remove Side Boxes, Center Logo & Fit Single Mobile Screen Cleanly --- */
+.login-page.hotel-corridor-stage .hotel-brand-plate::before,
+.login-page.hotel-corridor-stage .hotel-brand-plate::after,
+.login-page.hotel-corridor-stage .brand::before,
+.login-page.hotel-corridor-stage .brand::after {
+  content: none !important;
+  display: none !important;
+}
+
+.login-page.hotel-corridor-stage .hotel-brand-plate,
+.login-page.hotel-corridor-stage .login-mobile-brand.hotel-brand-plate {
+  width: 100% !important;
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  margin: 0 auto 2px !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.login-page.hotel-corridor-stage .brand {
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  margin: 0 auto !important;
+  background: transparent !important;
+}
+
+.login-page.hotel-corridor-stage .brand-wordmark,
+.login-page.hotel-corridor-stage .hotel-brand-plate img {
+  display: block !important;
+  margin: 0 auto !important;
+  max-height: 34px !important;
+  width: auto !important;
+  height: auto !important;
+  object-fit: contain !important;
+}
+
+.login-page.hotel-corridor-stage .registry-heading {
+  display: block !important;
+  width: fit-content !important;
+  margin: 1px auto 5px !important;
+  padding: 0 2px 2px !important;
+  color: #1e3a8a !important;
+  border-bottom: 2px solid #1e3a8a !important;
+  font-size: 17px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.02em !important;
+  line-height: 1.15 !important;
+  text-align: center !important;
+  background: transparent !important;
+}
+
+@media (max-width: 640px) {
+  .login-page.hotel-corridor-stage {
+    padding: 6px 10px 10px !important;
+    gap: 3px !important;
+    justify-content: flex-start !important;
+  }
+
+  .login-page.hotel-corridor-stage .brand-wordmark,
+  .login-page.hotel-corridor-stage .hotel-brand-plate img {
+    max-height: 30px !important;
+  }
+
+  .login-page.hotel-corridor-stage .registry-heading {
+    font-size: 15.5px !important;
+    margin: 1px auto 4px !important;
+    padding-bottom: 2px !important;
+  }
+
+  .login-page.hotel-corridor-stage .login-card.hotel-glass-card,
+  .login-page.hotel-corridor-stage .login-card {
+    padding: 8px 11px !important;
+    border-radius: 12px !important;
+  }
+
+  .login-page.hotel-corridor-stage .user-signin-title {
+    font-size: 16px !important;
+    margin: 0 0 2px !important;
+    line-height: 1.15 !important;
+  }
+
+  .login-page.hotel-corridor-stage .login-card p {
+    font-size: 11px !important;
+    line-height: 1.2 !important;
+    margin: 0 0 5px !important;
+  }
+
+  .login-page.hotel-corridor-stage .login-card form {
+    gap: 4px !important;
+  }
+
+  .login-page.hotel-corridor-stage .login-card label {
+    font-size: 11px !important;
+    gap: 2px !important;
+  }
+
+  .login-page.hotel-corridor-stage .login-card input {
+    min-height: 31px !important;
+    height: 31px !important;
+    padding: 3px 9px !important;
+    font-size: 12.5px !important;
+    border-radius: 8px !important;
+  }
+
+  .login-page.hotel-corridor-stage .login-card button[type="submit"],
+  .login-page.hotel-corridor-stage .login-card .btn-primary {
+    min-height: 33px !important;
+    height: 33px !important;
+    margin-top: 2px !important;
+    margin-bottom: 2px !important;
+    font-size: 13px !important;
+    border-radius: 8px !important;
+  }
+
+  .login-page.hotel-corridor-stage .forgot-link {
+    margin-top: 4px !important;
+    margin-bottom: 4px !important;
+    font-size: 11px !important;
+    line-height: 1.25 !important;
+  }
+
+  .login-page.hotel-corridor-stage .hotel-footer-bar,
+  .login-page.hotel-corridor-stage .home-quick-links {
+    gap: 5px !important;
+    margin: 4px auto 2px !important;
+  }
+
+  .login-page.hotel-corridor-stage .hotel-chip-btn {
+    padding: 4px 10px !important;
+    font-size: 11px !important;
+  }
+
+  .login-page.hotel-corridor-stage .hotel-info-drawer {
+    margin: 3px auto !important;
+    padding: 6px 9px !important;
+  }
+
+  .login-page.hotel-corridor-stage .hotel-caption,
+  .login-page.hotel-corridor-stage .login-bottom {
+    margin: 3px auto 0 !important;
+    padding: 2px 0 4px !important;
+    font-size: 10px !important;
+  }
+}
