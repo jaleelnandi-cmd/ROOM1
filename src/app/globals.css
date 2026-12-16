@@ -1003,3 +1003,83 @@ html, body {
     font-size: 11px !important;
   }
 }
+
+/* --- Clean Single-Screen Full-Bleed Surface (No Corridor Backdrop) --- */
+html, body {
+  margin: 0 !important;
+  padding: 0 !important;
+  width: 100% !important;
+  min-height: 100dvh !important;
+  background: #f8f5ee !important;
+  overflow-x: hidden !important;
+}
+
+.login-page.hotel-corridor-stage,
+.login-page {
+  width: 100% !important;
+  min-height: 100dvh !important;
+  background: #f8f5ee !important;
+  background-image: none !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 8px !important;
+  padding: 16px 20px 28px !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+}
+
+.login-page.hotel-corridor-stage::before,
+.login-page.hotel-corridor-stage::after,
+.login-page.hotel-corridor-stage .corridor-backdrop,
+.login-page.hotel-corridor-stage .corridor-foyer-label,
+.login-page.hotel-corridor-stage [class*="corridor"],
+.login-page.hotel-corridor-stage [class*="foyer"],
+.login-page.hotel-corridor-stage [class*="lounge"] {
+  display: none !important;
+}
+
+.login-page.hotel-corridor-stage .hotel-brand-plate {
+  width: 100% !important;
+  max-width: 680px !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 2px 8px 0 !important;
+  margin: 0 auto !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.login-page.hotel-corridor-stage .hotel-brand-plate img {
+  max-height: 52px !important;
+  width: auto !important;
+  object-fit: contain !important;
+  border-radius: 10px !important;
+  box-shadow: none !important;
+}
+
+.login-page.hotel-corridor-stage .login-card.hotel-glass-card,
+.login-page.hotel-corridor-stage .login-card {
+  width: 100% !important;
+  max-width: 680px !important;
+  margin: 0 auto !important;
+  background: #f8f5ee !important;
+  backdrop-filter: none !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 10px 16px 14px !important;
+  box-sizing: border-box !important;
+}
+
+.login-page.hotel-corridor-stage .hotel-footer-bar,
+.login-page.hotel-corridor-stage .hotel-caption {
+  position: relative !important;
+  z-index: 2 !important;
+  max-width: 680px !important;
+  width: 100% !important;
+  text-align: center !important;
+}
