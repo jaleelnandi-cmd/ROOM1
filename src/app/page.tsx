@@ -1,22 +1,18 @@
 ﻿"use client";
-
 import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { Activity, ArrowDownRight, ArrowRight, BedDouble, Building2, CalendarCheck, CalendarDays, Camera, Check, CheckCircle2, ChevronDown, ChevronRight, Cloud, CloudOff, Download, Home, Hotel, ImagePlus, Info, LayoutDashboard, LogOut, Mail, MapPin, Menu, MoreHorizontal, Pencil, Phone, PhoneCall, Plus, Printer, Search, Settings, Share2, ShieldCheck, Smartphone, Sparkles, UserPlus, Users, Wallet, Wifi, X } from "lucide-react";
 import { loadData, makeUuid, passwordHash, saveData, toLocalInput, type Account, type AppData, type Booking, type Property, type Stay } from "@/lib/store";
 import { makeReceipt } from "@/lib/receipt";
 import { LOGONEW_IMAGE } from "@/lib/logonew-image";
 import { extractIdDetails } from "@/lib/id-ocr";
-
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
   userChoice: Promise<{ outcome: "accepted" | "dismissed"; platform: string }>;
 }
-
-type Tab = "overview" | "clients" | "bookings" | "guests" | "rooms" | "team" | "settings" | "contact" | "about" | "reports";
+type Tab = "overview" | "clients" | "bookings" | "guests" | "rooms" | "team" | "settings" | "contact" | "about";
 type Portal = "client" | "user" | "admin";
 type ReceiptPreviewState = { stay: Stay; property: Property; receiptLabel: string; statusLabel: string };
 type BookingSummaryFilter = "none" | "upcoming" | "today" | "advance" | "total";
-
 const PORTALS: {
   id: Portal;
   title: string;
@@ -55,12 +51,12 @@ const PORTALS: {
   },
 ];
 const STARTECH_CONTACT = { mobile: "9633974974", email: "startechnandi@gmail.com", address: "StartechCSC, Pallikkara Road, Katalur post, Calicut, Kerala, 673529" };
-const STARTECH_ABOUT = "Welcome to Startech CSC — your trusted partner for custom software solutions and reliable online digital services. We specialize in building user-friendly web and mobile applications alongside fast, hassle-free online service support, document processing, and digital assistance for individuals and businesses. Our goal is to make technology simple, accessible, and efficient for everyone.";
+const STARTECH_ABOUT = "Welcome to Startech CSC â€” your trusted partner for custom software solutions and reliable online digital services. We specialize in building user-friendly web and mobile applications alongside fast, hassle-free online service support, document processing, and digital assistance for individuals and businesses. Our goal is to make technology simple, accessible, and efficient for everyone.";
 type FormValues = Omit<Stay, "id" | "propertyId" | "status" | "createdBy" | "bookingId" | "advancePayment" | "purposeOfVisit"> & { advancePayment: string; purposeOfVisit: string };
 type BookingFormValues = { name: string; mobile: string; nationality: string; rooms: string[]; arrival: string; departure: string; guests: string; purposeOfVisit: string; advancePayment: string; notes: string; frontPhoto: string; backPhoto: string; livePhoto: string };
 const fmtDate = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 const fmtTime = (iso: string) => new Date(iso).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
-const fmtMoney = (amount?: number | null) => typeof amount === "number" ? `₹${amount.toLocaleString("en-IN")}` : "—";
+const fmtMoney = (amount?: number | null) => typeof amount === "number" ? `â‚¹${amount.toLocaleString("en-IN")}` : "â€”";
 const pdfFilename = (propertyName: string, date = new Date()) => {
   const pad = (value: number) => String(value).padStart(2, "0");
   const safeProperty = propertyName.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zA-Z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "Property";
@@ -73,7 +69,6 @@ const initials = (name: string) => name.split(" ").map((part) => part[0]).slice(
 const colors = ["peach", "lavender", "mint", "sand", "blue"];
 const emptyForm = (): FormValues => { const now = new Date(); const checkout = new Date(now.getTime() + 24 * 60 * 60 * 1000); checkout.setHours(11, 0, 0, 0); return { name: "", mobile: "", nationality: "", idType: "Aadhaar Card", idNumber: "", dob: "", address: "", room: "", checkIn: now.toISOString(), checkOut: checkout.toISOString(), purposeOfVisit: "", advancePayment: "", frontPhoto: "", backPhoto: "", livePhoto: "" }; };
 const emptyBookingForm = (): BookingFormValues => { const arrival = new Date(); arrival.setDate(arrival.getDate() + 1); arrival.setHours(14, 0, 0, 0); const departure = new Date(arrival); departure.setDate(departure.getDate() + 1); departure.setHours(11, 0, 0, 0); return { name: "", mobile: "", nationality: "", rooms: [], arrival: arrival.toISOString(), departure: departure.toISOString(), guests: "1", purposeOfVisit: "", advancePayment: "", notes: "", frontPhoto: "", backPhoto: "", livePhoto: "" }; };
-
 async function compressPhoto(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const img = new Image(); const url = URL.createObjectURL(file);
@@ -81,7 +76,6 @@ async function compressPhoto(file: File): Promise<string> {
     img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("Could not read image")); }; img.src = url;
   });
 }
-
 async function preprocessForOcr(dataUrl: string): Promise<string> {
   return new Promise((resolve, reject) => {
     const img = new Image();
@@ -118,7 +112,6 @@ async function preprocessForOcr(dataUrl: string): Promise<string> {
     img.src = url;
   });
 }
-
 function Brand({ small = false }: { small?: boolean }) {
   return <div className={`brand ${small ? "brand-small" : ""}`}>
     {/* A bundled PNG keeps the reference lettering identical on every device. */}
@@ -126,11 +119,10 @@ function Brand({ small = false }: { small?: boolean }) {
     <img className="brand-wordmark" src="/startech%20logo.png?v=6" width={512} height={512} alt="StarTech" draggable={false} />
   </div>;
 }
-
 export default function HomePage() {
   const [data, setData] = useState<AppData | null>(null);
   const [userId, setUserId] = useState<string | null>(null);
-  const [tab, setTab] = useState<Tab | "reports">("overview");
+  const [tab, setTab] = useState<Tab>("overview");
   const [activePropertyId, setActivePropertyId] = useState("");
   const [showPropertyMenu, setShowPropertyMenu] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -154,12 +146,6 @@ export default function HomePage() {
   const [returningName, setReturningName] = useState("");
   const [showTeamForm, setShowTeamForm] = useState(false);
   const [staffForm, setStaffForm] = useState({ name: "", username: "", password: "", propertyId: "", recoveryEmail: "", mobile: "" });
-  const [reportMode, setReportMode] = useState<"month" | "day" | "range">("month");
-  const [reportMonth, setReportMonth] = useState<string>(() => new Date().toISOString().slice(0, 7));
-  const [reportDay, setReportDay] = useState<string>(() => new Date().toISOString().slice(0, 10));
-  const [reportFrom, setReportFrom] = useState<string>(() => { const d = new Date(); d.setDate(1); return d.toISOString().slice(0, 10); });
-  const [reportTo, setReportTo] = useState<string>(() => new Date().toISOString().slice(0, 10));
-  const [reportPropertyId, setReportPropertyId] = useState<string>("all");
   const [showPropertyForm, setShowPropertyForm] = useState(false);
   const [propertyForm, setPropertyForm] = useState({ name: "", location: "", rooms: "", adminEmail: "" });
   const [showClientForm, setShowClientForm] = useState(false);
@@ -187,7 +173,6 @@ export default function HomePage() {
   const [swReady, setSwReady] = useState(false);
   const [homeInfoSection, setHomeInfoSection] = useState<"none" | "about" | "contacts" | "admin">("none");
   const usernameInputRef = useRef<HTMLInputElement>(null);
-
   useEffect(() => {
     loadData().then((loaded) => {
       setData(loaded); setActivePropertyId(loaded.properties[0]?.id || "");
@@ -214,7 +199,6 @@ export default function HomePage() {
       window.removeEventListener("beforeinstallprompt", onBeforeInstall); window.removeEventListener("appinstalled", onInstalled);
     };
   }, []);
-
   useEffect(() => {
     const desktopMenu = window.matchMedia("(min-width: 721px)");
     const syncMenuVisibility = () => setIsMenuOpen(desktopMenu.matches);
@@ -222,21 +206,18 @@ export default function HomePage() {
     desktopMenu.addEventListener("change", syncMenuVisibility);
     return () => desktopMenu.removeEventListener("change", syncMenuVisibility);
   }, []);
-
   useEffect(() => {
     if (!showRolePicker) return;
     const onKeyDown = (e: KeyboardEvent) => { if (e.key === "Escape") setShowRolePicker(false); };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [showRolePicker]);
-
   const triggerNativeInstall = async () => {
     if (!installPrompt) return;
     await installPrompt.prompt();
     const result = await installPrompt.userChoice;
     if (result.outcome === "accepted") { setInstallPrompt(null); setShowInstallModal(false); }
   };
-
   useEffect(() => { if (!toast) return; const id = setTimeout(() => setToast(""), 4500); return () => clearTimeout(id); }, [toast]);
   useEffect(() => {
     if (!data) return;
@@ -249,7 +230,6 @@ export default function HomePage() {
     }, 1200);
     return () => clearTimeout(timer);
   }, [data, online]);
-
   const updateData = useCallback((updater: (prev: AppData) => AppData) => { setData((prev) => prev ? { ...updater(prev), updatedAt: new Date().toISOString() } : prev); }, []);
   const user = data?.accounts.find((a) => a.id === userId);
   const isSuperAdmin = user?.role === "super-admin";
@@ -263,20 +243,6 @@ export default function HomePage() {
   const visibleAccounts = !data || !user ? [] : isSuperAdmin ? data.accounts : isClient ? data.accounts.filter((a) => a.id === user.id || (a.role === "staff" && visibleProperties.some((p) => p.id === a.propertyId))) : data.accounts.filter((a) => a.id === user.id);
   const stays = useMemo(() => data?.stays.filter((s) => s.propertyId === property?.id).sort((a, b) => new Date(b.checkIn).getTime() - new Date(a.checkIn).getTime()) || [], [data, property?.id]);
   const bookings = useMemo(() => data?.bookings.filter((b) => b.propertyId === property?.id).sort((a, b) => new Date(a.arrival).getTime() - new Date(b.arrival).getTime()) || [], [data, property?.id]);
-  const formatTillLabel = (iso?: string) => {
-    if (!iso) return "";
-    const d = new Date(iso);
-    if (Number.isNaN(d.getTime())) return "";
-    return `Till ${d.toLocaleDateString("en-IN", { day: "2-digit", month: "short" })} · ${d.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}`;
-  };
-  const activeStayForRoom = (roomNumber: string) => activeStays.find((st) => st.room === roomNumber);
-  const formatUpToLabel = (iso?: string) => {
-    if (!iso) return "";
-    const d = new Date(iso);
-    if (Number.isNaN(d.getTime())) return "";
-    return `Up to ${d.toLocaleDateString("en-IN", { day: "2-digit", month: "short" })} · ${d.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}`;
-  };
-  const stayForRoomTile = (roomNumber: string) => activeStays.find((st) => st.room === roomNumber);
   const upcomingBookings = bookings.filter((b) => b.status === "booked");
   const activeStays = stays.filter((s) => s.status === "active");
   const occupiedRooms = new Set(activeStays.map((s) => s.room));
@@ -359,7 +325,6 @@ export default function HomePage() {
     }).save(pdfFilename(receiptPreview.property.name));
   };
   const printReceiptPreview = () => window.print();
-
   const sendTextEmail = async (to: string, subject: string, text: string) => {
     if (navigator.onLine) {
       try {
@@ -406,7 +371,7 @@ export default function HomePage() {
     if (found.role !== expectedRole) {
       const correctPortal = found.role === "super-admin" ? "Admin Portal" : found.role === "client" ? "Client App" : "User App";
       setPortal(found.role === "super-admin" ? "admin" : found.role === "client" ? "client" : "user");
-      setLoginError(`This account belongs to the ${correctPortal}. We switched the selection — press Sign in again to continue.`);
+      setLoginError(`This account belongs to the ${correctPortal}. We switched the selection â€” press Sign in again to continue.`);
       return;
     }
     setUserId(found.id); setActivePropertyId(found.propertyId); localStorage.setItem("staywise-session", found.id); setLoginError(""); setLoginPassword(""); setTab("overview"); setShowRolePicker(false);
@@ -636,7 +601,7 @@ export default function HomePage() {
   };
   const sendEmail = async (stay: Stay, currentProperty: Property, pdfBase64: string, filename: string) => {
     const subject = `New guest check-in: ${stay.name} · Room ${stay.room}`;
-    const text = `New guest registration at ${currentProperty.name}\n\nGuest: ${stay.name}\nMobile: ${stay.mobile}\nNationality: ${stay.nationality || "Not provided"}\nID: ${stay.idType} — ${stay.idNumber}\nRoom: ${stay.room}\nCheck-in: ${new Date(stay.checkIn).toLocaleString()}\nExpected check-out: ${new Date(stay.checkOut).toLocaleString()}\nPurpose of visit: ${stay.purposeOfVisit || "Not provided"}\nAdvance payment: ${typeof stay.advancePayment === "number" ? `Rs. ${stay.advancePayment.toLocaleString("en-IN")}` : "Not provided"}\n\nRegistration receipt attached.`;
+    const text = `New guest registration at ${currentProperty.name}\n\nGuest: ${stay.name}\nMobile: ${stay.mobile}\nNationality: ${stay.nationality || "Not provided"}\nID: ${stay.idType} â€” ${stay.idNumber}\nRoom: ${stay.room}\nCheck-in: ${new Date(stay.checkIn).toLocaleString()}\nExpected check-out: ${new Date(stay.checkOut).toLocaleString()}\nPurpose of visit: ${stay.purposeOfVisit || "Not provided"}\nAdvance payment: ${typeof stay.advancePayment === "number" ? `Rs. ${stay.advancePayment.toLocaleString("en-IN")}` : "Not provided"}\n\nRegistration receipt attached.`;
     if (!navigator.onLine) { setToast("Saved offline. Download the receipt; email it when you’re back online."); return; }
     try {
       const response = await fetch("/api/email", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ to: currentProperty.adminEmail, subject, text, pdf: pdfBase64, filename }) });
@@ -700,7 +665,7 @@ export default function HomePage() {
     const file = new File([blob], filename, { type: "application/pdf" });
     if (typeof navigator !== "undefined" && navigator.canShare?.({ files: [file] })) {
       try {
-        await navigator.share({ files: [file], title: `Guest receipt — ${stay.name}`, text: `${property.name} · Room ${stay.room}` });
+        await navigator.share({ files: [file], title: `Guest receipt â€” ${stay.name}`, text: `${property.name} · Room ${stay.room}` });
         return;
       } catch { /* user cancelled or unsupported */ }
     }
@@ -781,18 +746,97 @@ export default function HomePage() {
   };
   const saveSettings = (event: FormEvent) => { event.preventDefault(); if (!property) return; const rooms = settingRooms.split(/[\n,]+/).map((r) => r.trim()).filter(Boolean); if (!rooms.length) { setToast("Add at least one room."); return; } updateData((prev) => ({ ...prev, properties: prev.properties.map((p) => p.id === property.id ? { ...p, adminEmail: settingEmail, rooms: [...new Set(rooms)] } : p) })); setToast("Property settings saved."); };
   useEffect(() => { if (property) { setSettingEmail(property.adminEmail); setSettingRooms(property.rooms.join(", ")); } }, [property?.id, property?.adminEmail, property?.rooms]);
-
   const installModal = showInstallModal && (
     <div className="modal-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) setShowInstallModal(false); }}>
       <div className="small-modal install-modal">
         <div className="modal-header">
           <div>
-            <div className="small-eyebrow">INSTALLABLE WEB APP</div>
-            <h2 className="user-signin-title">Sign in to User</h2>
+            <h1 className="registry-heading">ROOMS · LODGE · REGISTRY</h1>
+            <h2>Install StarTech</h2>
+            <p>Add StarTech to your home screen and keep working without a connection.</p>
+          </div>
+          <button className="modal-close" onClick={() => setShowInstallModal(false)} aria-label="Close"><X size={21} /></button>
+        </div>
+        <div className="small-modal-body">
+          <div className="install-option">
+            <div className="install-option-head">
+              <span className="settings-icon"><Smartphone size={20} /></span>
+              <div>
+                <strong>One tap install (Chrome / Edge on Android &amp; desktop)</strong>
+                <p>Installs the single unified StarTech PWA with its own icon and window.</p>
+              </div>
+            </div>
+            {isInstalled ? (
+              <div className="install-done"><CheckCircle2 size={16} /> StarTech is already installed on this device.</div>
+            ) : installPrompt ? (
+              <button className="btn-primary install-cta" type="button" onClick={() => void triggerNativeInstall()}><Download size={16} /> Install StarTech</button>
+            ) : (
+              <p className="install-steps">Open this page in <b>Chrome</b> or <b>Edge</b>, tap the <b>â‹® / â‹¯ menu</b>, then choose <b>Install app</b> (or <b>Add to Home screen</b>).</p>
+            )}
+          </div>
+          <div className="install-option">
+            <div className="install-option-head">
+              <span className="settings-icon"><Home size={20} /></span>
+              <div>
+                <strong>iPhone &amp; iPad (Safari)</strong>
+                <p>Apple installs PWAs from Safari rather than a browser prompt.</p>
+              </div>
+            </div>
+            <p className="install-steps">In <b>Safari</b>, tap <b>Share</b> â†’ <b>Add to Home Screen</b> â†’ <b>Add</b>.</p>
+          </div>
+          <div className="install-option">
+            <div className="install-option-head">
+              <span className="settings-icon"><CloudOff size={20} /></span>
+              <div>
+                <strong>Offline ready</strong>
+                <p>Guest records, bookings, receipts and ID photos are stored on this device with IndexedDB and cached by the service worker.</p>
+              </div>
+            </div>
+            <div className="install-done" style={{ background: swReady ? "#e8f5ec" : "#f5f6f8", color: swReady ? "#2f7d4f" : "#6b7280" }}>
+              <CheckCircle2 size={16} /> {swReady ? "Offline cache active on this device" : "Offline cache will activate after the first online load"}
+            </div>
+          </div>
+        </div>
+        <div className="modal-footer">
+          <button className="btn-secondary" type="button" onClick={() => setShowInstallModal(false)}>Close</button>
+        </div>
+      </div>
+    </div>
+  );
+  if (!data) return <div className="loading-screen"><Brand /><div className="loading-line" /></div>;
+  if (!user) {
+    return (
+      <div className="login-page hotel-corridor-stage">
+        <div className="corridor-backdrop" aria-hidden="true">
+          <div className="corridor-perspective">
+            <div className="corridor-ceiling-glow" />
+            <div className="corridor-wall-left">
+              <span className="corridor-door-plate">101</span>
+              <span className="corridor-sconce" />
+            </div>
+            <div className="corridor-wall-right">
+              <span className="corridor-door-plate">102</span>
+              <span className="corridor-sconce" />
+            </div>
+            <div className="corridor-foyer-arch">
+              <span className="foyer-tag">LOUNGE &amp; FOYER</span>
+            </div>
+            <div className="corridor-floor" />
+          </div>
+          <div className="corridor-vignette" />
+        </div>
+        <div className="login-form-side">
+          <div className="login-mobile-brand hotel-brand-plate">
+            <Brand />
+          </div>
+          <div className="login-card hotel-glass-card">
+            <div className="hotel-card-top">
+              <div className="login-icon hotel-brass-badge"><ShieldCheck size={20} /></div>
+            </div>
+            <div className="small-eyebrow hotel-eyebrow">CLASSIC HOSPITALITY SUITE</div>
+            <h2>Sign in to StarTech</h2>
             <p>Enter your username or mobile number and password to open your workspace.</p>
-
             <form onSubmit={login}>
-
               <label>
                 Username or Mobile
                 <input
@@ -820,7 +864,6 @@ export default function HomePage() {
                 Sign in <ArrowRight size={16} />
               </button>
             </form>
-
             <button
               type="button"
               className="forgot-link"
@@ -828,7 +871,6 @@ export default function HomePage() {
             >
               Forgot password or User ID? Email recovery details
             </button>
-
             {!isInstalled && (
               <button type="button" className="install-login-btn" onClick={() => setShowInstallModal(true)}>
                 <Download size={14} /> Install this app (PWA)
@@ -840,13 +882,11 @@ export default function HomePage() {
               </div>
             )}
           </div>
-
           <div className="home-quick-links hotel-footer-bar">
             <button type="button" className="hotel-chip-btn" onClick={() => setHomeInfoSection(homeInfoSection === "about" ? "none" : "about")}>About</button>
             <button type="button" className="hotel-chip-btn" onClick={() => setHomeInfoSection(homeInfoSection === "contacts" ? "none" : "contacts")}>Contacts</button>
             <button type="button" className="hotel-chip-btn" onClick={() => { setHomeInfoSection("none"); usernameInputRef.current?.focus(); }}>Admin Login</button>
           </div>
-
           {homeInfoSection === "about" && (
             <div className="login-card hotel-glass-card hotel-info-drawer">
               <div className="small-eyebrow hotel-eyebrow">ABOUT STARTECH</div>
@@ -858,7 +898,6 @@ export default function HomePage() {
               </p>
             </div>
           )}
-
           {homeInfoSection === "contacts" && (
             <div className="login-card hotel-glass-card hotel-info-drawer">
               <div className="small-eyebrow hotel-eyebrow">CONTACT &amp; SUPPORT</div>
@@ -873,17 +912,13 @@ export default function HomePage() {
               </p>
             </div>
           )}
-
-          <div className="login-bottom hotel-caption">StarTech · Hospitality made simpler</div>
+          <div className="login-bottom hotel-caption">Hospitality made simpler</div>
         </div>
       </div>
     );
   }
-
-
   const nav = [ { id: "overview" as Tab, label: "Overview", icon: LayoutDashboard }, { id: "clients" as Tab, label: "Client setup", icon: Building2 }, { id: "bookings" as Tab, label: "Advance bookings", icon: CalendarCheck }, { id: "guests" as Tab, label: "Guest records", icon: Users }, { id: "rooms" as Tab, label: "Room status", icon: BedDouble }, { id: "team" as Tab, label: "Team / Users", icon: UserPlus }, { id: "settings" as Tab, label: "Settings", icon: Settings }, { id: "contact" as Tab, label: "Contact", icon: PhoneCall }, { id: "about" as Tab, label: "About Us", icon: Info } ];
-  const heading: Record<Tab, string> = { overview: "Overview", clients: "Client Portal Setup", bookings: "Advance bookings", guests: "Guest records", rooms: "Room status", team: "Team / Users", settings: "Settings", contact: "Contact", about: "About Us",
-    reports: "Reports" };
+  const heading: Record<Tab, string> = { overview: "Overview", clients: "Client Portal Setup", bookings: "Advance bookings", guests: "Guest records", rooms: "Room status", team: "Team / Users", settings: "Settings", contact: "Contact", about: "About Us" };
   const visibleGuests = stays.filter((s) => (guestFilter === "all" || s.status === guestFilter) && (!search || `${s.name} ${s.mobile} ${s.room} ${s.idNumber}`.toLowerCase().includes(search.toLowerCase())));
   const arrivalsTodayBookings = upcomingBookings.filter((b) => new Date(b.arrival).toDateString() === new Date().toDateString());
   const advanceCollectedBookings = upcomingBookings.filter((b) => (b.advancePayment || 0) > 0);
@@ -909,7 +944,6 @@ export default function HomePage() {
     setBookingFilter("all");
     window.setTimeout(() => bookingListRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
   };
-
   return <div className="app-shell">
     <aside id="app-sidebar" className={`sidebar ${isMenuOpen ? "sidebar-open" : "sidebar-collapsed"}`} aria-hidden={!isMenuOpen}>
       <div className="sidebar-top">
@@ -925,15 +959,14 @@ export default function HomePage() {
         {[
           { label: "Workspace", ids: ["overview", "clients"] },
           { label: "Operations", ids: ["bookings", "guests", "rooms"] },
-          { label: "Manage & support", ids: ["reports", "team", "settings", "contact", "about"] },
+          { label: "Manage & support", ids: ["team", "settings", "contact", "about"] },
         ].map((group) => {
           const items = nav.filter((item) => {
             if (!group.ids.includes(item.id)) return false;
             if (item.id === "clients") return isSuperAdmin;
             if (item.id === "settings") return isClient;
-            if (item.id === "reports") return Boolean(isSuperAdmin || isClient);
             if (item.id === "team") return canManage;
-            if (isSuperAdmin) return ["overview", "bookings", "reports", "contact", "about"].includes(item.id);
+            if (isSuperAdmin) return ["overview", "bookings", "contact", "about"].includes(item.id);
             return true;
           });
           if (!items.length) return null;
@@ -961,7 +994,7 @@ export default function HomePage() {
       {tab === "overview" && isSuperAdmin && <>
         <div className="page-heading">
           <div>
-            <div className="eyebrow">USER PORTAL</div>
+            <div className="eyebrow"><span className="eyebrow-line" /> ADMIN PORTAL · CLIENT & USER MANAGEMENT</div>
             <h1>Good {new Date().getHours() < 12 ? "morning" : new Date().getHours() < 17 ? "afternoon" : "evening"}, {user.name.split(" ")[0]} <span className="wave">✦</span></h1>
             <p>Manage clients, users under clients, passwords and booking activities across every client.</p>
           </div>
@@ -970,14 +1003,12 @@ export default function HomePage() {
             <button className="btn-primary" onClick={() => { setEditingClientId(null); setClientForm({ propertyName: "", location: "", ownerName: "", username: "", password: "", adminEmail: "", recoveryEmail: "", mobile: "", rooms: "" }); setShowClientForm(true); }}><Plus size={19} /> Add Client</button>
           </div>
         </div>
-
         <div className="stats-grid booking-stats">
           <div className="stat-card"><div className="stat-top"><span className="stat-icon stat-lilac"><Building2 size={20} /></span><span className="stat-detail">Clients</span></div><div className="stat-value">{data.properties.length.toString().padStart(2, "0")}</div><div className="stat-label">Total clients</div><div className="stat-sub">Client portals managed by Admin</div></div>
           <div className="stat-card"><div className="stat-top"><span className="stat-icon stat-green"><Users size={20} /></span><span className="stat-detail">Users</span></div><div className="stat-value">{staffAccounts.length.toString().padStart(2, "0")}</div><div className="stat-label">Active users under clients</div><div className="stat-sub">Reception users assigned to clients</div></div>
           <div className="stat-card"><div className="stat-top"><span className="stat-icon stat-cream"><CalendarCheck size={20} /></span><span className="stat-detail">Today</span></div><div className="stat-value">{todayAdminActivities.length.toString().padStart(2, "0")}</div><div className="stat-label">Today&apos;s bookings / activities</div><div className="stat-sub">Across all clients and users</div></div>
           <div className="stat-card"><div className="stat-top"><span className="stat-icon stat-pink"><Activity size={20} /></span><span className="stat-detail">All time</span></div><div className="stat-value">{adminTotalBookingActivities.toString().padStart(2, "0")}</div><div className="stat-label">Total booking activities</div><div className="stat-sub">{allBookings.length} advance bookings · {allStays.length} check-ins</div></div>
         </div>
-
         <div className="home-quick-actions" aria-label="Admin management actions">
           <button type="button" className="quick-action-card quick-booking" onClick={() => setTab("clients")}>
             <span className="quick-action-icon"><Building2 size={23} /></span>
@@ -990,7 +1021,6 @@ export default function HomePage() {
             <ArrowRight size={20} />
           </button>
         </div>
-
         <div className="dashboard-grid admin-dashboard-grid">
           <section className="panel rooms-panel admin-client-summary">
             <div className="panel-heading"><div><h2>Client booking counts</h2><p>Bookings and check-ins created for each client</p></div><button className="text-link" onClick={() => setTab("clients")}>Manage clients <ArrowRight size={16} /></button></div>
@@ -1010,7 +1040,6 @@ export default function HomePage() {
               {data.properties.length === 0 && <div className="empty-state"><Building2 size={28} /><b>No clients yet</b><p>Add your first client to start managing users and activities.</p></div>}
             </div>
           </section>
-
           <section className="panel activity-panel admin-activity-panel">
             <div className="panel-heading"><div><h2>Recent Activities</h2><p>Latest client & user booking actions</p></div><button className="text-link" onClick={() => setTab("bookings")}>View all <ArrowRight size={16} /></button></div>
             <div className="activity-list">
@@ -1020,24 +1049,51 @@ export default function HomePage() {
           </section>
         </div>
       </>}
-      {tab === "overview" && !isSuperAdmin && <div className="user-mobile-shell"><div className="user-mobile-header"><div><span className="user-prop-badge">{property?.name}</span><h1>Hi, {user.name.split(" ")[0]} <span className="wave">✦</span></h1></div><span className="user-live-pill"><i /> Live</span></div><div className="home-quick-actions user-primary-actions" aria-label="Home quick actions"><button type="button" className="quick-action-card quick-checkin" onClick={() => openCheckin()}><span className="quick-action-icon"><Plus size={24} /></span><span className="quick-action-copy"><small>ARRIVED NOW</small><strong>New Check-in</strong><em>Register guest</em></span><ArrowRight size={20} /></button><button type="button" className="quick-action-card quick-booking" onClick={() => openBooking()}><span className="quick-action-icon"><CalendarCheck size={24} /></span><span className="quick-action-copy"><small>RESERVATION</small><strong>Advance Booking</strong><em>{upcomingBookings.length ? `${upcomingBookings.length} upcoming` : "Reserve room"}</em></span><ArrowRight size={20} /></button></div><div className="user-mini-stats" aria-label="Property summary numbers"><button type="button" className="mini-stat-card" onClick={() => setTab("rooms")}><strong className="stat-num-green">{activeStays.length.toString().padStart(2, "0")}<small>/{property?.rooms.length.toString().padStart(2, "0")}</small></strong><span>Occupied</span></button><button type="button" className="mini-stat-card" onClick={() => setTab("rooms")}><strong className="stat-num-blue">{availableRooms.length.toString().padStart(2, "0")}</strong><span>Available</span></button><button type="button" className="mini-stat-card" onClick={() => setTab("guests")}><strong>{stays.length.toString().padStart(2, "0")}</strong><span>Total</span></button><button type="button" className="mini-stat-card" onClick={() => setTab("guests")}><strong>{stays.filter((s) => new Date(s.checkIn).toDateString() === new Date().toDateString()).length.toString().padStart(2, "0")}</strong><span>Today</span></button></div><div className="dashboard-grid user-compact-grid"><section className="panel rooms-panel user-compact-panel"><div className="panel-heading"><div><h2>Rooms</h2></div><button className="text-link" onClick={() => setTab("rooms")}>All rooms <ArrowRight size={15} /></button></div><div className="room-legend"><span><i className="legend-dot occupied" /> {occupiedRooms.size}</span><span><i className="legend-dot booking" /> {bookedRoomNumbers.size}</span><span><i className="legend-dot available" /> {availableRooms.length}</span></div><div className="room-grid">{property?.rooms.slice(0, 12).map((room) => { const guest = activeStays.find((st) => st.room === room); const booking = !guest ? nextBookingForRoom(room) : undefined; const outDate = guest?.checkOut ? new Date(guest.checkOut) : null; const shortDate = outDate && !Number.isNaN(outDate.getTime()) ? outDate.toLocaleDateString("en-IN", { day: "2-digit", month: "short" }) : ""; return <button className={`room-tile ${guest ? "room-occupied" : booking ? "room-booked" : "room-available"}`} key={room} onClick={() => guest ? setSelectedStay(guest) : booking ? setSelectedBooking(booking) : openCheckin(room)}><div className="room-tile-top"><BedDouble size={17} strokeWidth={1.8} /><span className="room-status-dot" /></div><strong>{room}</strong><small style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "4px", width: "100%" }}><span>{guest ? "Occupied" : booking ? fmtDate(booking.arrival) : "Open"}</span>{guest && shortDate && <span style={{ color: "#dc2626", fontWeight: 700, fontSize: "9.5px", lineHeight: 1, whiteSpace: "nowrap" }}>{shortDate}</span>}</small></button>; })}</div></section><section className="panel upcoming-panel user-compact-panel"><div className="panel-heading"><div><h2>Upcoming bookings</h2></div><button className="text-link" onClick={() => setTab("bookings")}>All <ArrowRight size={15} /></button></div><div className="upcoming-list">{upcomingBookings.slice(0, 3).map((booking) => <div className="upcoming-item" key={booking.id}><button className="upcoming-guest" onClick={() => setSelectedBooking(booking)}><span className="avatar avatar-lavender">{initials(booking.name)}</span><span><b>{booking.name}</b><small>Rm {bookingRooms(booking).join(", ")} · {fmtDate(booking.arrival)}</small></span></button><div className="upcoming-actions"><a className="btn-secondary call-button compact" href={phoneHref(booking.mobile)} aria-label={`Call ${booking.name}`}><PhoneCall size={14} /></a><button className="btn-primary compact-action" onClick={() => bookingRooms(booking).filter((room) => !checkedInRoomsForBooking(booking).has(room)).length > 1 ? openAllBookingCheckin(booking) : openBookingCheckin(booking)}><Check size={14} /> Check-in</button></div></div>)}{upcomingBookings.length === 0 && <div className="upcoming-empty"><CalendarCheck size={19} /><span>No upcoming bookings</span></div>}</div></section><section className="panel activity-panel user-compact-panel"><div className="panel-heading"><div><h2>Recent check-ins</h2></div><button className="text-link" onClick={() => setTab("guests")}>All <ArrowRight size={15} /></button></div><div className="activity-list">{recentStays.slice(0, 4).map((stay, index) => <button className="activity-item" key={stay.id} onClick={() => setSelectedStay(stay)}><span className={`avatar avatar-${colors[index % colors.length]}`}>{initials(stay.name)}</span><span className="activity-info"><b>{stay.name}</b><small>Room {stay.room} · {stay.status === "active" ? "In" : "Out"}</small></span><span className="activity-date">{new Date(stay.checkIn).toDateString() === new Date().toDateString() ? "Today" : fmtDate(stay.checkIn).replace(`, ${new Date().getFullYear()}`, "")}</span></button>)}</div></section></div></div>}
+      {tab === "overview" && !isSuperAdmin && <><div className="page-heading"><div><div className="eyebrow"><span className="eyebrow-line" /> YOUR WORKSPACE AT A GLANCE</div><h1>Good {new Date().getHours() < 12 ? "morning" : new Date().getHours() < 17 ? "afternoon" : "evening"}, {user.name.split(" ")[0]} <span className="wave">✦</span></h1><p>Here’s what’s happening at {property?.name} today.</p></div><div className="heading-actions"><button className="btn-secondary" onClick={() => openBooking()}><CalendarCheck size={18} /> Advance booking</button><button className="btn-primary" onClick={() => openCheckin()}><Plus size={19} /> New check-in</button></div></div>
+      <div className="home-quick-actions" aria-label="Home quick actions">
+        <button type="button" className="quick-action-card quick-checkin" onClick={() => openCheckin()}>
+          <span className="quick-action-icon"><Plus size={23} /></span>
+          <span className="quick-action-copy"><small>GUEST ARRIVED NOW</small><strong>New Check-in</strong><em>Open the guest check-in window</em></span>
+          <ArrowRight size={20} />
+        </button>
+        <button type="button" className="quick-action-card quick-booking" onClick={() => openBooking()}>
+          <span className="quick-action-icon"><CalendarCheck size={23} /></span>
+          <span className="quick-action-copy"><small>FUTURE ROOM RESERVATION</small><strong>Advance Booking</strong><em>Open the advance booking window{upcomingBookings.length ? ` · ${upcomingBookings.length} upcoming` : ""}</em></span>
+          <ArrowRight size={20} />
+        </button>
+      </div>
+      {isStaff && <section className="panel portal-switch-panel" aria-label="Switch StarTech workspace">
+        <div className="portal-switch-copy"><span className="settings-icon"><Smartphone size={20} /></span><div><h2>Switch workspace</h2><p>Switch to Client App or Admin Portal inside this unified StarTech PWA.</p></div></div>
+        <div className="portal-switch-links">
+          <button type="button" className="btn-secondary portal-switch-link" onClick={() => openPortalLogin("client")}><Building2 size={17} /> Client App <ArrowRight size={15} /></button>
+          <button type="button" className="btn-primary portal-switch-link" onClick={() => openPortalLogin("admin")}><ShieldCheck size={17} /> Admin Portal <ArrowRight size={15} /></button>
+        </div>
+      </section>}
+      <div className="stats-grid"><div className="stat-card"><div className="stat-top"><span className="stat-icon stat-green"><BedDouble size={20} /></span><span className="stat-note"><Activity size={14} /> Live status</span></div><div className="stat-value">{activeStays.length.toString().padStart(2, "0")}<span className="stat-total"> / {property?.rooms.length.toString().padStart(2, "0")}</span></div><div className="stat-label">Occupied rooms</div><div className="stat-sub">Currently hosting guests</div></div><div className="stat-card"><div className="stat-top"><span className="stat-icon stat-cream"><Home size={20} /></span><span className="stat-detail"><ArrowDownRight size={15} /> Ready to book</span></div><div className="stat-value">{availableRooms.length.toString().padStart(2, "0")}</div><div className="stat-label">Available rooms</div><div className="stat-sub">Open for new arrivals</div></div><div className="stat-card"><div className="stat-top"><span className="stat-icon stat-lilac"><Users size={20} /></span><span className="stat-detail">All time</span></div><div className="stat-value">{stays.length.toString().padStart(2, "0")}</div><div className="stat-label">Total registrations</div><div className="stat-sub">Guests welcomed so far</div></div><div className="stat-card"><div className="stat-top"><span className="stat-icon stat-pink"><CalendarDays size={20} /></span><span className="stat-detail">Today</span></div><div className="stat-value">{stays.filter((s) => new Date(s.checkIn).toDateString() === new Date().toDateString()).length.toString().padStart(2, "0")}</div><div className="stat-label">Today’s check-ins</div><div className="stat-sub">Arrivals registered today</div></div></div>
+      <div className="dashboard-grid"><section className="panel rooms-panel"><div className="panel-heading"><div><h2>Room overview</h2><p>A live look at your property</p></div><button className="text-link" onClick={() => setTab("rooms")}>View all rooms <ArrowRight size={16} /></button></div><div className="room-legend"><span><i className="legend-dot occupied" /> Occupied <b>{occupiedRooms.size}</b></span><span><i className="legend-dot booking" /> Advance booked <b>{bookedRoomNumbers.size}</b></span><span><i className="legend-dot available" /> Available <b>{availableRooms.length}</b></span></div><div className="room-grid">{property?.rooms.slice(0, 12).map((room) => { const guest = activeStays.find((s) => s.room === room); const booking = !guest ? nextBookingForRoom(room) : undefined; return <button className={`room-tile ${guest ? "room-occupied" : booking ? "room-booked" : "room-available"}`} key={room} onClick={() => guest ? setSelectedStay(guest) : booking ? setSelectedBooking(booking) : openCheckin(room)}><div className="room-tile-top"><BedDouble size={19} strokeWidth={1.8} /><span className="room-status-dot" /></div><strong>{room}</strong><small>{guest ? "Occupied" : booking ? `Booked · ${fmtDate(booking.arrival)}` : "Available"}</small></button>; })}</div><div className="panel-footer-note"><span className="tiny-circle"><Check size={13} /></span> Tap an available room to check in, or a booked room to call the guest</div></section><section className="panel activity-panel"><div className="panel-heading"><div><h2>Recent activity</h2><p>Latest guest registrations</p></div><span className="icon-more"><MoreHorizontal size={20} /></span></div><div className="activity-list">{recentStays.map((stay, index) => <button className="activity-item" key={stay.id} onClick={() => setSelectedStay(stay)}><span className={`avatar avatar-${colors[index % colors.length]}`}>{initials(stay.name)}</span><span className="activity-info"><b>{stay.name}</b><small>Room {stay.room} <span>·</span> {stay.status === "active" ? "Checked in" : "Checked out"}</small></span><span className="activity-date">{new Date(stay.checkIn).toDateString() === new Date().toDateString() ? "Today" : fmtDate(stay.checkIn).replace(`, ${new Date().getFullYear()}`, "")}</span></button>)}</div><button className="activity-all" onClick={() => setTab("guests")}>View all guest records <ArrowRight size={16} /></button></section></div>
+      <section className="panel upcoming-panel">
+        <div className="panel-heading"><div><h2>Upcoming advance bookings</h2><p>Call guests or check them in when they arrive</p></div><button className="text-link" onClick={() => setTab("bookings")}>View bookings <ArrowRight size={16} /></button></div>
+        <div className="upcoming-list">
+          {upcomingBookings.slice(0, 3).map((booking) => <div className="upcoming-item" key={booking.id}><button className="upcoming-guest" onClick={() => setSelectedBooking(booking)}><span className="avatar avatar-lavender">{initials(booking.name)}</span><span><b>{booking.name}</b><small>Room{bookingRooms(booking).length > 1 ? "s" : ""} {bookingRooms(booking).join(", ")} · {fmtDate(booking.arrival)} · {fmtMoney(booking.advancePayment)} advance</small></span></button><div className="upcoming-actions"><a className="btn-secondary call-button compact" href={phoneHref(booking.mobile)} aria-label={`Call ${booking.name}`}><PhoneCall size={15} /> Call {booking.name.split(" ")[0]}</a><button className="btn-primary compact-action" onClick={() => bookingRooms(booking).filter((room) => !checkedInRoomsForBooking(booking).has(room)).length > 1 ? openAllBookingCheckin(booking) : openBookingCheckin(booking)}><Check size={15} /> {bookingRooms(booking).filter((room) => !checkedInRoomsForBooking(booking).has(room)).length > 1 ? "Check in all" : "Check-in"}</button></div></div>)}
+          {upcomingBookings.length === 0 && <div className="upcoming-empty"><CalendarCheck size={22} /><span>No advance bookings yet. Reserve the next phone enquiry here.</span><button className="btn-secondary" onClick={() => openBooking()}><Plus size={16} /> New booking</button></div>}
+        </div>
+      </section>
+      <div className="bottom-tip"><span className="tip-sparkle"><Sparkles size={20} /></span><div><b>Welcome back, faster.</b><span>Enter a returning guest’s mobile number at check-in and their details will fill in automatically.</span></div><button onClick={() => openCheckin()}>Try it now <ArrowRight size={15} /></button></div></>}
       {tab === "clients" && isSuperAdmin && <>
         <div className="page-heading">
           <div>
-            <div className="eyebrow">USER PORTAL</div>
+            <div className="eyebrow"><span className="eyebrow-line" /> STARTECH ADMIN PORTAL</div>
             <h1>Client Management</h1>
             <p>Add, view and edit clients, reset Client App passwords, assign users, and review booking counts per client.</p>
           </div>
           <button className="btn-primary" onClick={() => { setEditingClientId(null); setClientForm({ propertyName: "", location: "", ownerName: "", username: "", password: "", adminEmail: "", recoveryEmail: "", mobile: "", rooms: "" }); setShowClientForm(true); }}><Plus size={19} /> Add Client</button>
         </div>
-
         <div className="stats-grid booking-stats">
           <div className="stat-card"><div className="stat-top"><span className="stat-icon stat-lilac"><Building2 size={20} /></span><span className="stat-detail">Clients</span></div><div className="stat-value">{data.properties.length.toString().padStart(2, "0")}</div><div className="stat-label">Client portals</div><div className="stat-sub">Properties configured by Admin</div></div>
           <div className="stat-card"><div className="stat-top"><span className="stat-icon stat-green"><Users size={20} /></span><span className="stat-detail">Client App</span></div><div className="stat-value">{data.accounts.filter((a) => a.role === "client").length.toString().padStart(2, "0")}</div><div className="stat-label">Client admins</div><div className="stat-sub">Owners / managers with portal access</div></div>
           <div className="stat-card"><div className="stat-top"><span className="stat-icon stat-cream"><Smartphone size={20} /></span><span className="stat-detail">User App</span></div><div className="stat-value">{data.accounts.filter((a) => a.role === "staff").length.toString().padStart(2, "0")}</div><div className="stat-label">Reception users</div><div className="stat-sub">Staff using the operational app</div></div>
           <div className="stat-card"><div className="stat-top"><span className="stat-icon stat-pink"><Activity size={20} /></span><span className="stat-detail">Today</span></div><div className="stat-value">{todayAdminActivities.length.toString().padStart(2, "0")}</div><div className="stat-label">Today&apos;s bookings / activities</div><div className="stat-sub">Across all clients and users</div></div>
         </div>
-
         <div className="client-grid">
           {data.properties.map((clientProperty) => {
             const clientAccount = data.accounts.find((a) => a.id === clientProperty.clientAdminId) || data.accounts.find((a) => a.role === "client" && a.propertyId === clientProperty.id);
@@ -1069,7 +1125,7 @@ export default function HomePage() {
       {tab === "bookings" && isSuperAdmin && <>
         <div className="page-heading">
           <div>
-            <div className="eyebrow">USER PORTAL</div>
+            <div className="eyebrow"><span className="eyebrow-line" /> CLIENT & USER BOOKING ACTIVITIES</div>
             <h1>Booking Activities</h1>
             <p>Read-only view of bookings and check-ins made by clients and their users. Room operations stay in the User / Property view.</p>
           </div>
@@ -1078,14 +1134,12 @@ export default function HomePage() {
             <button className="btn-primary" onClick={() => setTab("team")}><Users size={18} /> Manage Users</button>
           </div>
         </div>
-
         <div className="stats-grid booking-stats">
           <div className="stat-card"><div className="stat-top"><span className="stat-icon stat-lilac"><CalendarCheck size={20} /></span><span className="stat-detail">Advance</span></div><div className="stat-value">{allBookings.length.toString().padStart(2, "0")}</div><div className="stat-label">Total advance bookings</div><div className="stat-sub">Created by clients and users</div></div>
           <div className="stat-card"><div className="stat-top"><span className="stat-icon stat-green"><CheckCircle2 size={20} /></span><span className="stat-detail">Check-ins</span></div><div className="stat-value">{allStays.length.toString().padStart(2, "0")}</div><div className="stat-label">Total check-ins</div><div className="stat-sub">Guest registrations completed</div></div>
           <div className="stat-card"><div className="stat-top"><span className="stat-icon stat-cream"><Activity size={20} /></span><span className="stat-detail">Today</span></div><div className="stat-value">{todayAdminActivities.length.toString().padStart(2, "0")}</div><div className="stat-label">Today&apos;s activities</div><div className="stat-sub">Bookings / check-ins recorded today</div></div>
           <div className="stat-card"><div className="stat-top"><span className="stat-icon stat-pink"><Users size={20} /></span><span className="stat-detail">Clients</span></div><div className="stat-value">{data.properties.length.toString().padStart(2, "0")}</div><div className="stat-label">Clients with activity</div><div className="stat-sub">{staffAccounts.length} users under clients</div></div>
         </div>
-
         <div className="dashboard-grid admin-dashboard-grid">
           <section className="panel rooms-panel admin-client-summary">
             <div className="panel-heading"><div><h2>Bookings per client</h2><p>Advance bookings, check-ins and users for every client</p></div><button className="text-link" onClick={() => setTab("clients")}>Manage clients <ArrowRight size={16} /></button></div>
@@ -1097,7 +1151,6 @@ export default function HomePage() {
               })}
             </div>
           </section>
-
           <section className="panel activity-panel admin-activity-panel">
             <div className="panel-heading"><div><h2>Recent Activities</h2><p>Who booked, for which client, and when</p></div></div>
             <div className="activity-list admin-activity-list">
@@ -1110,7 +1163,7 @@ export default function HomePage() {
       {tab === "bookings" && !isSuperAdmin && <>
         <div className="page-heading">
           <div>
-            <div className="eyebrow">USER PORTAL</div>
+            <div className="eyebrow"><span className="eyebrow-line" /> RESERVE BEFORE ARRIVAL</div>
             <h1>Advance room bookings</h1>
             <p>Book rooms from phone enquiries, call guests back, and convert bookings to check-in in one tap.</p>
           </div>
@@ -1119,21 +1172,18 @@ export default function HomePage() {
             <button className="btn-primary" onClick={() => openBooking()}><CalendarCheck size={18} /> New advance booking</button>
           </div>
         </div>
-
         <div className="stats-grid booking-stats">
           <button type="button" className={`stat-card booking-summary-card ${bookingSummaryFilter === "upcoming" ? "selected" : ""}`} onClick={() => applyBookingSummary("upcoming")} aria-pressed={bookingSummaryFilter === "upcoming"}><div className="stat-top"><span className="stat-icon stat-lilac"><CalendarCheck size={20} /></span><span className="stat-detail">View list â†“</span></div><div className="stat-value">{upcomingBookings.length.toString().padStart(2, "0")}</div><div className="stat-label">Upcoming bookings</div><div className="stat-sub">Rooms reserved for future guests</div></button>
           <button type="button" className={`stat-card booking-summary-card ${bookingSummaryFilter === "today" ? "selected" : ""}`} onClick={() => applyBookingSummary("today")} aria-pressed={bookingSummaryFilter === "today"}><div className="stat-top"><span className="stat-icon stat-green"><CalendarDays size={20} /></span><span className="stat-detail">View list â†“</span></div><div className="stat-value">{arrivalsToday.toString().padStart(2, "0")}</div><div className="stat-label">Arriving today</div><div className="stat-sub">Guests expected at reception</div></button>
           <button type="button" className={`stat-card booking-summary-card ${bookingSummaryFilter === "advance" ? "selected" : ""}`} onClick={() => applyBookingSummary("advance")} aria-pressed={bookingSummaryFilter === "advance"}><div className="stat-top"><span className="stat-icon stat-cream"><Wallet size={20} /></span><span className="stat-detail">View list â†“</span></div><div className="stat-value booking-money">{fmtMoney(bookingAdvanceTotal)}</div><div className="stat-label">Advance collected</div><div className="stat-sub">From {advanceCollectedBookings.length} upcoming booking{advanceCollectedBookings.length === 1 ? "" : "s"}</div></button>
           <button type="button" className={`stat-card booking-summary-card ${bookingSummaryFilter === "total" ? "selected" : ""}`} onClick={() => applyBookingSummary("total")} aria-pressed={bookingSummaryFilter === "total"}><div className="stat-top"><span className="stat-icon stat-pink"><PhoneCall size={20} /></span><span className="stat-detail">View list â†“</span></div><div className="stat-value">{bookings.length.toString().padStart(2, "0")}</div><div className="stat-label">Total bookings</div><div className="stat-sub">All booking records</div></button>
         </div>
-
         <div className="panel list-panel booking-panel" ref={bookingListRef}>
           <div className="list-toolbar booking-toolbar">
             <div className="filter-pills">{([["upcoming", "Upcoming"], ["all", "All"], ["checked-in", "Checked in"], ["cancelled", "Cancelled"]] as const).map(([value, label]) => <button className={bookingFilter === value ? "selected" : ""} onClick={() => { setBookingFilter(value); setBookingSummaryFilter("none"); }} key={value}>{label}</button>)}</div>
             <div className="search-field"><Search size={18} /><input placeholder="Search name, mobile, room..." value={bookingSearch} onChange={(e) => setBookingSearch(e.target.value)} /></div>
           </div>
           {bookingSummaryFilter !== "none" && <div className="booking-summary-filter"><span><strong>{bookingSummaryTitle}:</strong> showing {bookingSummaryCount} matching booking{bookingSummaryCount === 1 ? "" : "s"} below. Tap a booking for full details.</span><button type="button" onClick={clearBookingSummary}>Clear filter · View all</button></div>}
-
           <div className="booking-list">
             {visibleBookings.map((booking, index) => (
               <article className="booking-card" key={booking.id} onClick={() => setSelectedBooking(booking)}>
@@ -1163,172 +1213,12 @@ export default function HomePage() {
           <div className="table-footer">Showing {visibleBookings.length} of {bookings.length} bookings · Call links open your phone dialer with the guest’s number.</div>
         </div>
       </>}
-      {tab === "guests" && <><div className="page-heading"><div><div className="eyebrow">USER PORTAL</div><h1>Guest records</h1><p>Every stay, all in one easy-to-find place.</p></div><div className="heading-actions"><button className="btn-secondary" onClick={() => openBooking()}><CalendarCheck size={18} /> Advance booking</button><button className="btn-primary" onClick={() => openCheckin()}><Plus size={19} /> New check-in</button></div></div><div className="panel list-panel"><div className="list-toolbar"><div className="filter-pills">{(["all", "active", "checked-out"] as const).map((f) => <button className={guestFilter === f ? "selected" : ""} onClick={() => setGuestFilter(f)} key={f}>{f === "all" ? "All guests" : f === "active" ? "Checked in" : "Checked out"}</button>)}</div><div className="search-field"><Search size={18} /><input placeholder="Search name, phone, room..." value={search} onChange={(e) => setSearch(e.target.value)} /></div></div><div className="table-scroll"><table className="guest-table"><thead><tr><th>GUEST</th><th>ROOM</th><th>CHECK-IN</th><th>CHECK-OUT</th><th>STATUS</th><th></th></tr></thead><tbody>{visibleGuests.map((stay, index) => <tr key={stay.id} onClick={() => setSelectedStay(stay)}><td><span className={`avatar avatar-${colors[index % colors.length]}`}>{initials(stay.name)}</span><span><b>{stay.name}</b><small>{stay.mobile}</small></span></td><td><span className="room-number">{stay.room}</span></td><td>{fmtDate(stay.checkIn)}<small>{fmtTime(stay.checkIn)}</small></td><td>{fmtDate(stay.checkOut)}<small>{fmtTime(stay.checkOut)}</small></td><td><span className={`status-pill ${stay.status === "active" ? "status-active" : "status-done"}`}><i />{stay.status === "active" ? "Checked in" : "Checked out"}</span></td><td><ChevronRight size={17} /></td></tr>)}</tbody></table>{visibleGuests.length === 0 && <div className="empty-state"><Users size={30} /><b>No guests found</b><p>Try a different search or add a new check-in.</p></div>}</div><div className="table-footer">Showing {visibleGuests.length} of {stays.length} guest records</div></div></>}
-      {tab === "rooms" && <><div className="page-heading"><div><div className="eyebrow">USER PORTAL</div><h1>Room status</h1><p>Know exactly what’s open, occupied, or reserved in advance.</p></div><div className="heading-actions"><button className="btn-secondary" onClick={() => openBooking()}><CalendarCheck size={18} /> Advance booking</button><button className="btn-primary" onClick={() => openCheckin()}><Plus size={19} /> New check-in</button></div></div><div className="room-summary"><div><span className="summary-dot green" /><strong>{occupiedRooms.size}</strong> Occupied</div><div><span className="summary-dot booking" /><strong>{bookedRoomNumbers.size}</strong> Advance booked</div><div><span className="summary-dot gray" /><strong>{availableRooms.length}</strong> Available now</div><span>{property?.rooms.length} total rooms at {property?.name}</span></div><div className="full-room-grid">{property?.rooms.map((room) => { const guest = activeStays.find((s) => s.room === room); const booking = !guest ? nextBookingForRoom(room) : undefined; return <button className={`full-room-card ${guest ? "full-occupied" : booking ? "full-booked" : ""}`} key={room} onClick={() => guest ? setSelectedStay(guest) : booking ? setSelectedBooking(booking) : openCheckin(room)}><div className="full-room-top"><span className="full-room-icon"><BedDouble size={22} /></span><span className={`status-pill ${guest ? "status-active" : booking ? "booking-status-booked" : "status-done"}`}><i />{guest ? "Occupied" : booking ? "Advance booked" : "Available"}</span></div><strong>Room {room}</strong><p>{guest ? guest.name : booking ? `${booking.name} · arrives ${fmtDate(booking.arrival)}` : "Ready for your next guest"}</p><div className="full-room-bottom">{guest ? <>Expected out {fmtDate(guest.checkOut)} <ChevronRight size={16} /></> : booking ? <>View booking & call guest <PhoneCall size={16} /></> : <>Start check-in <ArrowRight size={16} /></>}</div></button>; })}</div></>}
-      {tab === "team" && <><div className="page-heading"><div><div className="eyebrow">USER PORTAL</div><h1>{isSuperAdmin ? "User Management" : "Team members"}</h1><p>{isSuperAdmin ? "Add users under a client, assign them to a client/property, edit details, and reset passwords." : "Give your team the right access to welcome guests."}</p></div><button className="btn-primary" onClick={() => { setEditingAccountId(null); setStaffForm({ name: "", username: "", password: "", propertyId: property?.id || "", recoveryEmail: "", mobile: "" }); setShowTeamForm(true); }}><Plus size={19} /> {isSuperAdmin ? "Add User" : "Add team member"}</button></div><div className="panel team-panel"><div className="team-panel-head"><h2>{isSuperAdmin ? "Users & client admins" : "Client portal users"}</h2><span>{visibleAccounts.filter((account) => !isSuperAdmin || account.role !== "super-admin").length} members</span></div>{visibleAccounts.filter((account) => !isSuperAdmin || account.role !== "super-admin").map((account, index) => <div className="team-row" key={account.id}><span className={`avatar avatar-${colors[index % colors.length]}`}>{initials(account.name)}</span><div className="team-person"><b>{account.name} {account.id === user.id && <span className="you-tag">You</span>}</b><small>@{account.username} · {data.properties.find((p) => p.id === account.propertyId)?.name}{account.recoveryEmail ? ` · ${account.recoveryEmail}` : ""}{account.mobile ? ` · ${account.mobile}` : ""} · Bookings made: {bookingCountsForAccount(account).total} ({bookingCountsForAccount(account).advanceBookings} bookings · {bookingCountsForAccount(account).checkIns} check-ins)</small></div><span className={`role-pill ${account.role !== "staff" ? "role-admin" : ""}`}>{account.role === "super-admin" ? "StarTech Admin" : account.role === "client" ? "Client Admin" : "User App Staff"}</span>{canManage && account.role !== "super-admin" && <button className="remove-user" title="View / Edit user" onClick={() => openEditAccount(account)}><Pencil size={17} /></button>}{account.role === "staff" && <button className="remove-user" title="Remove member" onClick={() => { if (confirm(`Remove ${account.name}'s account?`)) { updateData((prev) => ({ ...prev, accounts: prev.accounts.filter((a) => a.id !== account.id) })); setToast("Team member removed."); } }}><X size={17} /></button>}</div>)}</div><div className="info-card"><ShieldCheck size={20} /><div><b>Dual-app access control & storage</b><p>Client App users manage their own property and create reception users. User App staff can only access check-ins, bookings, calls and rooms for their assigned property. StarTech Admin can set up and open every client portal.</p><p className="recovery-contact">Saved in this device’s IndexedDB workspace and synced to PostgreSQL tables <code>synced_properties</code>, <code>synced_accounts</code>, <code>synced_stays</code>, and <code>synced_bookings</code> when online. ID/live photos stay only on the device.</p></div></div></>}
-      {tab === "settings" && <><div className="page-heading"><div><div className="eyebrow">USER PORTAL</div><h1>Settings</h1><p>Manage the details that keep your property running.</p></div></div><div className="settings-grid"><div className="panel settings-panel"><div className="settings-panel-title"><span className="settings-icon"><Hotel size={20} /></span><div><h2>Property details</h2><p>Settings for {property?.name}</p></div></div><form onSubmit={saveSettings}>
-<div className="field"><label>Property name</label><input value={property?.name || ""} disabled /></div><div className="field"><label>Location</label><input value={property?.location || ""} disabled /></div><div className="field"><label>Admin email for check-in notifications</label><input type="email" value={settingEmail} onChange={(e) => setSettingEmail(e.target.value)} required placeholder="you@yourproperty.com" /><small>We’ll send new registration details here when connected.</small></div><div className="field"><label>Room numbers</label><textarea rows={3} value={settingRooms} onChange={(e) => setSettingRooms(e.target.value)} placeholder="101, 102, 103" /><small>Separate each room number with a comma.</small></div><button className="btn-primary settings-save" type="submit">Save changes <ArrowRight size={17} /></button></form></div><div className="settings-aside"><div className="panel settings-mini"><span className="settings-icon"><Smartphone size={21} /></span><h3>Install this app</h3><p>Add the unified StarTech PWA to your home screen for a full-screen, offline-ready experience.</p><button type="button" className="btn-primary settings-install-btn" onClick={() => setShowInstallModal(true)}><Download size={15} /> {isInstalled ? "App installed" : "Install StarTech"}</button><div className="settings-state"><span className={`summary-dot ${swReady ? "green" : "gray"}`} />{swReady ? "Offline cache active" : "Cache warming up"}</div></div><div className="panel settings-mini"><span className="settings-icon"><Wifi size={21} /></span><h3>Built to work offline</h3><p>Your guest records and ID photos stay on this device. Changes are automatically backed up when you’re connected.</p><div className="settings-state"><span className={`summary-dot ${online ? "green" : "gray"}`} />{online ? "Connected to internet" : "Working offline"}</div></div><div className="panel settings-mini"><span className="settings-icon"><Mail size={21} /></span><h3>Email notifications</h3><p>With email delivery configured, a registration PDF is sent to the admin after every check-in. Otherwise your email app opens with a ready-to-send message.</p></div><div className="panel settings-mini"><span className="settings-icon"><Cloud size={21} /></span><h3>Workspace ID</h3><p>Keep this ID safe if you need to identify your cloud backup.</p><code>{data.installationId}</code></div></div></div></>}
-      {tab === "reports" && (isSuperAdmin || isClient) && (() => {
-        const sourceStays = (isSuperAdmin ? allStays : stays).filter((st: any) => {
-          if (reportPropertyId !== "all" && st.propertyId !== reportPropertyId) return false;
-          const rawDate = st.checkIn || st.createdAt || st.checkOut;
-          if (!rawDate) return false;
-          const dt = new Date(rawDate);
-          if (Number.isNaN(dt.getTime())) return false;
-          const isoDay = dt.toISOString().slice(0, 10);
-          if (reportMode === "month") return isoDay.slice(0, 7) === reportMonth;
-          if (reportMode === "day") return isoDay === reportDay;
-          return isoDay >= reportFrom && isoDay <= reportTo;
-        });
-
-        const propLookup = new Map<string, string>();
-        (data?.properties || []).forEach((pr: any) => propLookup.set(pr.id, pr.name));
-
-        const numField = (row: any, keys: string[]) => {
-          for (const k of keys) {
-            const v = Number(row?.[k]);
-            if (!Number.isNaN(v) && Number.isFinite(v)) return v;
-          }
-          return 0;
-        };
-        const strField = (row: any, keys: string[], fallback = "-") => {
-          for (const k of keys) {
-            const v = row?.[k];
-            if (typeof v === "string" && v.trim()) return v.trim();
-          }
-          return fallback;
-        };
-
-        const totalRoomsGone = sourceStays.length;
-        const totalAmount = sourceStays.reduce((sum: number, r: any) => sum + numField(r, ["amount", "totalAmount", "rent", "tariff", "price", "total"]), 0);
-        const totalCash = sourceStays.reduce((sum: number, r: any) => {
-          const mode = strField(r, ["paymentMode", "paymentMethod", "paymentType", "mode", "payMode"], "").toLowerCase();
-          return mode.includes("cash") ? sum + numField(r, ["amount", "totalAmount", "rent", "tariff", "price", "total"]) : sum;
-        }, 0);
-
-        const exportCsv = () => {
-          const headers = ["Property", "Guest Name", "Mobile", "Room", "Check-in", "Check-out", "Source / Type", "Payment Mode", "Amount", "Status"];
-          const rows = sourceStays.map((r: any) => [
-            propLookup.get(r.propertyId) || property?.name || "-",
-            strField(r, ["name", "guestName", "fullName"]),
-            strField(r, ["mobile", "phone", "contact"]),
-            strField(r, ["room", "roomNumber"]),
-            r.checkIn ? new Date(r.checkIn).toLocaleString("en-IN") : "-",
-            r.checkOut ? new Date(r.checkOut).toLocaleString("en-IN") : "Active",
-            strField(r, ["bookingSource", "source", "type", "bookingType"], "Check-in"),
-            strField(r, ["paymentMode", "paymentMethod", "paymentType", "mode"], "-"),
-            numField(r, ["amount", "totalAmount", "rent", "tariff", "price", "total"]),
-            strField(r, ["status"], "recorded"),
-          ]);
-          const csvContent = [headers, ...rows]
-            .map((line) => line.map((cell) => `"${String(cell ?? "").replace(/"/g, '""')}"`).join(","))
-            .join("\r\n");
-          const blob = new Blob(["\uFEFF" + csvContent], { type: "text/csv;charset=utf-8;" });
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement("a");
-          const periodTag = reportMode === "month" ? reportMonth : reportMode === "day" ? reportDay : `${reportFrom}_to_${reportTo}`;
-          a.href = url;
-          a.download = `statement-${periodTag}.csv`;
-          a.click();
-          URL.revokeObjectURL(url);
-        };
-
-        return <>
-          <div className="page-heading">
-            <div>
-              <div className="eyebrow">USER PORTAL</div>
-              <h1>Performance &amp; Statement Sheet</h1>
-              <p>Select a month, single date, or date range to view room check-ins and export an Excel (.csv) statement.</p>
-            </div>
-            <button type="button" className="btn-primary" onClick={exportCsv}>Download Excel (.CSV)</button>
-          </div>
-
-          <div className="panel" style={{ padding: "16px", marginBottom: "16px", display: "flex", flexWrap: "wrap", gap: "12px", alignItems: "end" }}>
-            <div style={{ display: "flex", gap: "6px" }}>
-              <button type="button" className={reportMode === "month" ? "btn-primary" : "btn-secondary"} onClick={() => setReportMode("month")}>Month</button>
-              <button type="button" className={reportMode === "day" ? "btn-primary" : "btn-secondary"} onClick={() => setReportMode("day")}>Single Day</button>
-              <button type="button" className={reportMode === "range" ? "btn-primary" : "btn-secondary"} onClick={() => setReportMode("range")}>From – To</button>
-            </div>
-
-            {reportMode === "month" && (
-              <label style={{ display: "flex", flexDirection: "column", gap: "4px", fontSize: "12px", fontWeight: 600 }}>
-                Select Month
-                <input type="month" value={reportMonth} onChange={(e) => setReportMonth(e.target.value)} style={{ padding: "8px 10px", borderRadius: "8px", border: "1px solid #cbd5e1" }} />
-              </label>
-            )}
-
-            {reportMode === "day" && (
-              <label style={{ display: "flex", flexDirection: "column", gap: "4px", fontSize: "12px", fontWeight: 600 }}>
-                Select Date
-                <input type="date" value={reportDay} onChange={(e) => setReportDay(e.target.value)} style={{ padding: "8px 10px", borderRadius: "8px", border: "1px solid #cbd5e1" }} />
-              </label>
-            )}
-
-            {reportMode === "range" && (
-              <>
-                <label style={{ display: "flex", flexDirection: "column", gap: "4px", fontSize: "12px", fontWeight: 600 }}>
-                  From Date
-                  <input type="date" value={reportFrom} onChange={(e) => setReportFrom(e.target.value)} style={{ padding: "8px 10px", borderRadius: "8px", border: "1px solid #cbd5e1" }} />
-                </label>
-                <label style={{ display: "flex", flexDirection: "column", gap: "4px", fontSize: "12px", fontWeight: 600 }}>
-                  To Date
-                  <input type="date" value={reportTo} onChange={(e) => setReportTo(e.target.value)} style={{ padding: "8px 10px", borderRadius: "8px", border: "1px solid #cbd5e1" }} />
-                </label>
-              </>
-            )}
-
-            {isSuperAdmin && (
-              <label style={{ display: "flex", flexDirection: "column", gap: "4px", fontSize: "12px", fontWeight: 600 }}>
-                Client / Property
-                <select value={reportPropertyId} onChange={(e) => setReportPropertyId(e.target.value)} style={{ padding: "8px 10px", borderRadius: "8px", border: "1px solid #cbd5e1" }}>
-                  <option value="all">All Clients</option>
-                  {(data?.properties || []).map((pr: any) => <option key={pr.id} value={pr.id}>{pr.name}</option>)}
-                </select>
-              </label>
-            )}
-          </div>
-
-          <div className="stats-grid booking-stats" style={{ marginBottom: "16px" }}>
-            <div className="stat-card"><div className="stat-top"><span className="stat-icon stat-green"><BedDouble size={20} /></span><span className="stat-detail">Rooms</span></div><div className="stat-value">{totalRoomsGone}</div><div className="stat-label">Rooms went / checked-in</div><div className="stat-sub">Filtered period records</div></div>
-            <div className="stat-card"><div className="stat-top"><span className="stat-icon stat-lilac"><Activity size={20} /></span><span className="stat-detail">Total</span></div><div className="stat-value">{totalAmount}</div><div className="stat-label">Total amount</div><div className="stat-sub">From recorded stay fields</div></div>
-            <div className="stat-card"><div className="stat-top"><span className="stat-icon stat-cream"><CheckCircle2 size={20} /></span><span className="stat-detail">Cash</span></div><div className="stat-value">{totalCash}</div><div className="stat-label">Cash amount</div><div className="stat-sub">Cash payment entries</div></div>
-          </div>
-
-          <div className="panel" style={{ padding: "14px", overflowX: "auto" }}>
-            <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "13px" }}>
-              <thead>
-                <tr style={{ textAlign: "left", borderBottom: "1px solid #e2e8f0" }}>
-                  <th style={{ padding: "8px" }}>Guest</th>
-                  <th style={{ padding: "8px" }}>Mobile</th>
-                  <th style={{ padding: "8px" }}>Room</th>
-                  <th style={{ padding: "8px" }}>Check-in</th>
-                  <th style={{ padding: "8px" }}>Check-out</th>
-                  <th style={{ padding: "8px" }}>Type / Mode</th>
-                  <th style={{ padding: "8px" }}>Amount</th>
-                </tr>
-              </thead>
-              <tbody>
-                {sourceStays.map((r: any, i: number) => (
-                  <tr key={r.id || i} style={{ borderBottom: "1px solid #f1f5f9" }}>
-                    <td style={{ padding: "8px", fontWeight: 600 }}>{strField(r, ["name", "guestName", "fullName"])}</td>
-                    <td style={{ padding: "8px" }}>{strField(r, ["mobile", "phone", "contact"])}</td>
-                    <td style={{ padding: "8px" }}>{strField(r, ["room", "roomNumber"])}</td>
-                    <td style={{ padding: "8px" }}>{r.checkIn ? new Date(r.checkIn).toLocaleString("en-IN") : "-"}</td>
-                    <td style={{ padding: "8px" }}>{r.checkOut ? new Date(r.checkOut).toLocaleString("en-IN") : "Active"}</td>
-                    <td style={{ padding: "8px" }}>{strField(r, ["bookingSource", "source", "type"], "Check-in")} · {strField(r, ["paymentMode", "paymentMethod", "mode"], "-")}</td>
-                    <td style={{ padding: "8px" }}>{numField(r, ["amount", "totalAmount", "rent", "tariff", "price", "total"])}</td>
-                  </tr>
-                ))}
-                {sourceStays.length === 0 && (
-                  <tr><td colSpan={7} style={{ padding: "18px", textAlign: "center", color: "#64748b" }}>No records found for the selected period.</td></tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-        </>;
-      })()}
+      {tab === "guests" && <><div className="page-heading"><div><div className="eyebrow"><span className="eyebrow-line" /> YOUR GUEST REGISTER</div><h1>Guest records</h1><p>Every stay, all in one easy-to-find place.</p></div><div className="heading-actions"><button className="btn-secondary" onClick={() => openBooking()}><CalendarCheck size={18} /> Advance booking</button><button className="btn-primary" onClick={() => openCheckin()}><Plus size={19} /> New check-in</button></div></div><div className="panel list-panel"><div className="list-toolbar"><div className="filter-pills">{(["all", "active", "checked-out"] as const).map((f) => <button className={guestFilter === f ? "selected" : ""} onClick={() => setGuestFilter(f)} key={f}>{f === "all" ? "All guests" : f === "active" ? "Checked in" : "Checked out"}</button>)}</div><div className="search-field"><Search size={18} /><input placeholder="Search name, phone, room..." value={search} onChange={(e) => setSearch(e.target.value)} /></div></div><div className="table-scroll"><table className="guest-table"><thead><tr><th>GUEST</th><th>ROOM</th><th>CHECK-IN</th><th>CHECK-OUT</th><th>STATUS</th><th></th></tr></thead><tbody>{visibleGuests.map((stay, index) => <tr key={stay.id} onClick={() => setSelectedStay(stay)}><td><span className={`avatar avatar-${colors[index % colors.length]}`}>{initials(stay.name)}</span><span><b>{stay.name}</b><small>{stay.mobile}</small></span></td><td><span className="room-number">{stay.room}</span></td><td>{fmtDate(stay.checkIn)}<small>{fmtTime(stay.checkIn)}</small></td><td>{fmtDate(stay.checkOut)}<small>{fmtTime(stay.checkOut)}</small></td><td><span className={`status-pill ${stay.status === "active" ? "status-active" : "status-done"}`}><i />{stay.status === "active" ? "Checked in" : "Checked out"}</span></td><td><ChevronRight size={17} /></td></tr>)}</tbody></table>{visibleGuests.length === 0 && <div className="empty-state"><Users size={30} /><b>No guests found</b><p>Try a different search or add a new check-in.</p></div>}</div><div className="table-footer">Showing {visibleGuests.length} of {stays.length} guest records</div></div></>}
+      {tab === "rooms" && <><div className="page-heading"><div><div className="eyebrow"><span className="eyebrow-line" /> LIVE AVAILABILITY</div><h1>Room status</h1><p>Know exactly what’s open, occupied, or reserved in advance.</p></div><div className="heading-actions"><button className="btn-secondary" onClick={() => openBooking()}><CalendarCheck size={18} /> Advance booking</button><button className="btn-primary" onClick={() => openCheckin()}><Plus size={19} /> New check-in</button></div></div><div className="room-summary"><div><span className="summary-dot green" /><strong>{occupiedRooms.size}</strong> Occupied</div><div><span className="summary-dot booking" /><strong>{bookedRoomNumbers.size}</strong> Advance booked</div><div><span className="summary-dot gray" /><strong>{availableRooms.length}</strong> Available now</div><span>{property?.rooms.length} total rooms at {property?.name}</span></div><div className="full-room-grid">{property?.rooms.map((room) => { const guest = activeStays.find((s) => s.room === room); const booking = !guest ? nextBookingForRoom(room) : undefined; return <button className={`full-room-card ${guest ? "full-occupied" : booking ? "full-booked" : ""}`} key={room} onClick={() => guest ? setSelectedStay(guest) : booking ? setSelectedBooking(booking) : openCheckin(room)}><div className="full-room-top"><span className="full-room-icon"><BedDouble size={22} /></span><span className={`status-pill ${guest ? "status-active" : booking ? "booking-status-booked" : "status-done"}`}><i />{guest ? "Occupied" : booking ? "Advance booked" : "Available"}</span></div><strong>Room {room}</strong><p>{guest ? guest.name : booking ? `${booking.name} · arrives ${fmtDate(booking.arrival)}` : "Ready for your next guest"}</p><div className="full-room-bottom">{guest ? <>Expected out {fmtDate(guest.checkOut)} <ChevronRight size={16} /></> : booking ? <>View booking & call guest <PhoneCall size={16} /></> : <>Start check-in <ArrowRight size={16} /></>}</div></button>; })}</div></>}
+      {tab === "team" && <><div className="page-heading"><div><div className="eyebrow"><span className="eyebrow-line" /> {isSuperAdmin ? "USER MANAGEMENT UNDER CLIENTS" : "PEOPLE BEHIND THE DESK"}</div><h1>{isSuperAdmin ? "User Management" : "Team members"}</h1><p>{isSuperAdmin ? "Add users under a client, assign them to a client/property, edit details, and reset passwords." : "Give your team the right access to welcome guests."}</p></div><button className="btn-primary" onClick={() => { setEditingAccountId(null); setStaffForm({ name: "", username: "", password: "", propertyId: property?.id || "", recoveryEmail: "", mobile: "" }); setShowTeamForm(true); }}><Plus size={19} /> {isSuperAdmin ? "Add User" : "Add team member"}</button></div><div className="panel team-panel"><div className="team-panel-head"><h2>{isSuperAdmin ? "Users & client admins" : "Client portal users"}</h2><span>{visibleAccounts.filter((account) => !isSuperAdmin || account.role !== "super-admin").length} members</span></div>{visibleAccounts.filter((account) => !isSuperAdmin || account.role !== "super-admin").map((account, index) => <div className="team-row" key={account.id}><span className={`avatar avatar-${colors[index % colors.length]}`}>{initials(account.name)}</span><div className="team-person"><b>{account.name} {account.id === user.id && <span className="you-tag">You</span>}</b><small>@{account.username} · {data.properties.find((p) => p.id === account.propertyId)?.name}{account.recoveryEmail ? ` · ${account.recoveryEmail}` : ""}{account.mobile ? ` · ${account.mobile}` : ""} · Bookings made: {bookingCountsForAccount(account).total} ({bookingCountsForAccount(account).advanceBookings} bookings · {bookingCountsForAccount(account).checkIns} check-ins)</small></div><span className={`role-pill ${account.role !== "staff" ? "role-admin" : ""}`}>{account.role === "super-admin" ? "StarTech Admin" : account.role === "client" ? "Client Admin" : "User App Staff"}</span>{canManage && account.role !== "super-admin" && <button className="remove-user" title="View / Edit user" onClick={() => openEditAccount(account)}><Pencil size={17} /></button>}{account.role === "staff" && <button className="remove-user" title="Remove member" onClick={() => { if (confirm(`Remove ${account.name}'s account?`)) { updateData((prev) => ({ ...prev, accounts: prev.accounts.filter((a) => a.id !== account.id) })); setToast("Team member removed."); } }}><X size={17} /></button>}</div>)}</div><div className="info-card"><ShieldCheck size={20} /><div><b>Dual-app access control & storage</b><p>Client App users manage their own property and create reception users. User App staff can only access check-ins, bookings, calls and rooms for their assigned property. StarTech Admin can set up and open every client portal.</p><p className="recovery-contact">Saved in this device’s IndexedDB workspace and synced to PostgreSQL tables <code>synced_properties</code>, <code>synced_accounts</code>, <code>synced_stays</code>, and <code>synced_bookings</code> when online. ID/live photos stay only on the device.</p></div></div></>}
+      {tab === "settings" && <><div className="page-heading"><div><div className="eyebrow"><span className="eyebrow-line" /> MAKE IT YOURS</div><h1>Settings</h1><p>Manage the details that keep your property running.</p></div></div><div className="settings-grid"><div className="panel settings-panel"><div className="settings-panel-title"><span className="settings-icon"><Hotel size={20} /></span><div><h2>Property details</h2><p>Settings for {property?.name}</p></div></div><form onSubmit={saveSettings}><div className="field"><label>Property name</label><input value={property?.name || ""} disabled /></div><div className="field"><label>Location</label><input value={property?.location || ""} disabled /></div><div className="field"><label>Admin email for check-in notifications</label><input type="email" value={settingEmail} onChange={(e) => setSettingEmail(e.target.value)} required placeholder="you@yourproperty.com" /><small>We’ll send new registration details here when connected.</small></div><div className="field"><label>Room numbers</label><textarea rows={3} value={settingRooms} onChange={(e) => setSettingRooms(e.target.value)} placeholder="101, 102, 103" /><small>Separate each room number with a comma.</small></div><button className="btn-primary settings-save" type="submit">Save changes <ArrowRight size={17} /></button></form></div><div className="settings-aside"><div className="panel settings-mini"><span className="settings-icon"><Smartphone size={21} /></span><h3>Install this app</h3><p>Add the unified StarTech PWA to your home screen for a full-screen, offline-ready experience.</p><button type="button" className="btn-primary settings-install-btn" onClick={() => setShowInstallModal(true)}><Download size={15} /> {isInstalled ? "App installed" : "Install StarTech"}</button><div className="settings-state"><span className={`summary-dot ${swReady ? "green" : "gray"}`} />{swReady ? "Offline cache active" : "Cache warming up"}</div></div><div className="panel settings-mini"><span className="settings-icon"><Wifi size={21} /></span><h3>Built to work offline</h3><p>Your guest records and ID photos stay on this device. Changes are automatically backed up when you’re connected.</p><div className="settings-state"><span className={`summary-dot ${online ? "green" : "gray"}`} />{online ? "Connected to internet" : "Working offline"}</div></div><div className="panel settings-mini"><span className="settings-icon"><Mail size={21} /></span><h3>Email notifications</h3><p>With email delivery configured, a registration PDF is sent to the admin after every check-in. Otherwise your email app opens with a ready-to-send message.</p></div><div className="panel settings-mini"><span className="settings-icon"><Cloud size={21} /></span><h3>Workspace ID</h3><p>Keep this ID safe if you need to identify your cloud backup.</p><code>{data.installationId}</code></div></div></div></>}
       {tab === "contact" && <>
-        <div className="page-heading"><div><div className="eyebrow">USER PORTAL</div><h1>Contact</h1><p>Reach StarTech CSC for support, software, and digital services.</p></div></div>
+        <div className="page-heading"><div><div className="eyebrow"><span className="eyebrow-line" /> STARTECH CSC</div><h1>Contact</h1><p>Reach StarTech CSC for support, software, and digital services.</p></div></div>
         <div className="settings-grid">
           <div className="panel settings-panel">
             <div className="settings-panel-title"><span className="settings-icon"><PhoneCall size={20} /></span><div><h2>Contact details</h2><p>Call, email, or visit StarTech CSC.</p></div></div>
@@ -1349,7 +1239,7 @@ export default function HomePage() {
         </div>
       </>}
       {tab === "about" && <>
-        <div className="page-heading"><div><div className="eyebrow">USER PORTAL</div><h1>About Us</h1><p>Custom software, web and mobile apps, and online digital services.</p></div></div>
+        <div className="page-heading"><div><div className="eyebrow"><span className="eyebrow-line" /> ABOUT STARTECH</div><h1>About Us</h1><p>Custom software, web and mobile apps, and online digital services.</p></div></div>
         <div className="panel settings-panel">
           <div className="settings-panel-title"><span className="settings-icon"><Info size={20} /></span><div><h2>Welcome to Startech CSC</h2><p>Your trusted partner for custom software and reliable online digital services.</p></div></div>
           <p style={{ margin: 0, color: "#64748b", fontSize: 14, lineHeight: 1.8 }}>{STARTECH_ABOUT}</p>
@@ -1368,11 +1258,10 @@ export default function HomePage() {
     {showBookingForm && <div className="modal-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) setShowBookingForm(false); }}>
       <div className="checkin-modal booking-modal">
         <div className="modal-header">
-          <div><div className="small-eyebrow">ADVANCE ROOM BOOKING</div><h2>Reserve room(s) for one guest</h2><p>One person can book multiple rooms on this single page. Use “Add another room” for additional rooms.</p></div>
+          <div><div className="small-eyebrow">ADVANCE ROOM BOOKING</div><h2>Reserve room(s) for one guest</h2><p>One person can book multiple rooms on this single page. Use â€œAdd another roomâ€ for additional rooms.</p></div>
           <button className="modal-close" onClick={() => setShowBookingForm(false)} aria-label="Close"><X size={21} /></button>
         </div>
         <form onSubmit={saveBooking}>
-
           <div className="modal-body">
             <div className="form-section-label"><span>01</span> Guest & calling details</div>
             <div className="form-grid">
@@ -1381,7 +1270,6 @@ export default function HomePage() {
               <div className="field"><label>Nationality <span className="optional-label">OPTIONAL</span></label><input value={bookingForm.nationality} onChange={(e) => changeBookingForm("nationality", e.target.value)} placeholder="Indian / foreigner / other" list="nationality-options" /></div>
               <div className="field"><label>Total number of guests</label><input type="number" min="1" max="50" value={bookingForm.guests} onChange={(e) => changeBookingForm("guests", e.target.value)} /></div>
             </div>
-
             <div className="field room-selection-field">
               <label>Rooms for this one guest <em>*</em> <span className="optional-label">ADD MULTIPLE ROOMS ON THIS SAME PAGE</span></label>
               <div className="multi-room-list">
@@ -1390,16 +1278,15 @@ export default function HomePage() {
                     <span className="multi-room-label"><BedDouble size={16} /> Room {index + 1}</span>
                     <select value={room} onChange={(e) => setBookingRoom(index, e.target.value)} required={index === 0} aria-label={`Room ${index + 1}`}>
                       <option value="">Select room</option>
-                      {property?.rooms.filter((candidate) => candidate === room || !bookingForm.rooms.includes(candidate)).map((candidate) => { const taken = Boolean(candidate && (upcomingBookings.some((b) => bookingRooms(b).includes(candidate) && overlaps(bookingForm.arrival, bookingForm.departure, b.arrival, b.departure)) || activeStays.some((st) => st.room === candidate && overlaps(bookingForm.arrival, bookingForm.departure, st.checkIn, st.checkOut)))); return <option key={candidate} value={candidate}>Room {candidate}{taken ? " (Booked/Occupied on dates)" : ""}</option>; })}
+                      {property?.rooms.filter((candidate) => candidate === room || !bookingForm.rooms.includes(candidate)).map((candidate) => <option key={candidate} value={candidate}>Room {candidate}</option>)}
                     </select>
                     {bookingRoomRows.length > 1 && <button type="button" className="remove-room-btn" onClick={() => removeBookingRoom(index)}><X size={15} /> Remove</button>}
                   </div>
                 ))}
               </div>
               <button type="button" className="add-room-btn" onClick={addBookingRoom}><Plus size={16} /> Add another room</button>
-              <small>{bookingForm.rooms.filter(Boolean).length ? `${bookingForm.rooms.filter(Boolean).length} room${bookingForm.rooms.filter(Boolean).length > 1 ? "s" : ""} selected for ${bookingForm.name.trim() || "this guest"}: ${bookingForm.rooms.filter(Boolean).join(", ")}` : "Select Room 1, then use “Add another room” for Room 2, Room 3, and more — all under the same guest booking."}</small>
+              <small>{bookingForm.rooms.filter(Boolean).length ? `${bookingForm.rooms.filter(Boolean).length} room${bookingForm.rooms.filter(Boolean).length > 1 ? "s" : ""} selected for ${bookingForm.name.trim() || "this guest"}: ${bookingForm.rooms.filter(Boolean).join(", ")}` : "Select Room 1, then use â€œAdd another roomâ€ for Room 2, Room 3, and more â€” all under the same guest booking."}</small>
             </div>
-
             <div className="form-section-label section-spaced"><span>02</span> Attach guest ID <span className="optional-label">OPTIONAL</span></div>
             <p className="camera-help"><Camera size={16} /> Tap <b>Use mobile camera</b> to capture the guest ID with the phone camera, or tap the card to upload an existing photo.</p>
             <div className="photo-grid">
@@ -1416,18 +1303,16 @@ export default function HomePage() {
                 <input type="file" accept="image/*" capture="environment" onChange={(e) => uploadBookingPhoto(e, "livePhoto")} />
               </label>
             </div>
-            {(bookingForm.frontPhoto || bookingForm.backPhoto || bookingForm.livePhoto) && <><p className="scan-hint">ID/live photos attached to this booking will automatically carry into the guest check-in page.</p></>}
-
+            {(bookingForm.frontPhoto || bookingForm.backPhoto || bookingForm.livePhoto) && <p className="scan-hint">ID/live photos attached to this booking will automatically carry into the guest check-in page.</p>}
             <div className="form-section-label section-spaced"><span>03</span> Booking dates</div>
             <div className="form-grid">
               <div className="field"><label>Arrival / check-in <em>*</em></label><input type="datetime-local" value={toLocalInput(bookingForm.arrival)} onChange={(e) => changeBookingForm("arrival", new Date(e.target.value).toISOString())} required /></div>
               <div className="field"><label>Departure / check-out <em>*</em></label><input type="datetime-local" value={toLocalInput(bookingForm.departure)} onChange={(e) => changeBookingForm("departure", new Date(e.target.value).toISOString())} required /></div>
             </div>
-
             <div className="form-section-label section-spaced"><span>04</span> Optional booking details</div>
             <div className="form-grid">
               <div className="field"><label>Purpose of visit <span className="optional-label">OPTIONAL</span></label><input value={bookingForm.purposeOfVisit} onChange={(e) => changeBookingForm("purposeOfVisit", e.target.value)} placeholder="Tourism, business, family visit..." list="purpose-options" /></div>
-              <div className="field"><label>Advance payment (₹) <span className="optional-label">OPTIONAL</span></label><div className="money-input"><span>₹</span><input type="number" min="0" step="1" inputMode="decimal" value={bookingForm.advancePayment} onChange={(e) => changeBookingForm("advancePayment", e.target.value)} placeholder="0" /></div><small>Leave blank if no advance was paid.</small></div>
+              <div className="field"><label>Advance payment (â‚¹) <span className="optional-label">OPTIONAL</span></label><div className="money-input"><span>â‚¹</span><input type="number" min="0" step="1" inputMode="decimal" value={bookingForm.advancePayment} onChange={(e) => changeBookingForm("advancePayment", e.target.value)} placeholder="0" /></div><small>Leave blank if no advance was paid.</small></div>
               <div className="field field-wide"><label>Booking notes</label><textarea rows={3} value={bookingForm.notes} onChange={(e) => changeBookingForm("notes", e.target.value)} placeholder="Pickup request, extra bed, special instructions..." /></div>
             </div>
             <datalist id="purpose-options"><option value="Tourism" /><option value="Business" /><option value="Family visit" /><option value="Function / Event" /><option value="Medical" /><option value="Transit" /></datalist>
@@ -1437,8 +1322,7 @@ export default function HomePage() {
         </form>
       </div>
     </div>}
-    {showForm && <div className="modal-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) setShowForm(false); }}><div className="checkin-modal"><div className="modal-header"><div><div className="small-eyebrow">GUEST REGISTRATION</div><h2>New check-in</h2><p>One guest can check into multiple rooms on this single page using “Add another room”.</p></div><button className="modal-close" onClick={() => setShowForm(false)} aria-label="Close"><X size={21} /></button></div><form onSubmit={saveCheckin}>
-<div className="modal-body"><div className="form-section-label"><span>01</span> Guest information</div><div className="form-grid"><div className="field"><label>Mobile number <em>*</em></label><input type="tel" value={form.mobile} onChange={(e) => changeForm("mobile", e.target.value)} placeholder="Enter mobile number" required /></div><div className="field"><label>Full name <em>*</em></label><input value={form.name} onChange={(e) => changeForm("name", e.target.value)} placeholder="As shown on ID" required /></div></div>{returningName && <div className="returning-notice"><Sparkles size={17} /><span>Welcome back, <b>{returningName}!</b> We filled in their previous details. Please review them.</span></div>}<div className="form-grid"><div className="field"><label>ID type <em>*</em></label><select value={form.idType} onChange={(e) => changeForm("idType", e.target.value)}><option>Aadhaar Card</option><option>PAN Card</option><option>Passport</option><option>Driving License</option><option>Voter ID</option><option>National ID</option><option>Other</option></select></div><div className="field"><label>ID number <em>*</em></label><input value={form.idNumber} onChange={(e) => changeForm("idNumber", e.target.value)} placeholder="Enter ID number" required /></div><div className="field"><label>Date of birth</label><input type="date" value={form.dob} onChange={(e) => changeForm("dob", e.target.value)} /></div><div className="field"><label>Address</label><input value={form.address} onChange={(e) => changeForm("address", e.target.value)} placeholder="City, state or full address" /></div><div className="field"><label>Nationality <span className="optional-label">OPTIONAL</span></label><input value={form.nationality || ""} onChange={(e) => changeForm("nationality", e.target.value)} placeholder="Indian / foreigner / other" list="nationality-options-checkin" /></div></div><div className="form-section-label section-spaced"><span>02</span> ID & guest photos <span className="optional-label">OPTIONAL</span></div><p className="camera-help"><Camera size={16} /> Attach ID and the optional live photo using the <b>mobile camera link</b>, or upload existing photos.</p><div className="photo-grid"><label className={`photo-upload ${form.frontPhoto ? "has-photo" : ""}`}>{form.frontPhoto ? <img src={form.frontPhoto} alt="Front of ID" /> : <><ImagePlus size={25} /><b>Front of ID</b><small>Tap to upload ID photo</small><span className="camera-link"><Camera size={14} /> Use mobile camera</span></>}<input type="file" accept="image/*" capture="environment" onChange={(e) => uploadPhoto(e, "frontPhoto")} /></label><label className={`photo-upload ${form.backPhoto ? "has-photo" : ""}`}>{form.backPhoto ? <img src={form.backPhoto} alt="Back of ID" /> : <><Camera size={25} /><b>Back of ID</b><small>Tap to upload ID photo</small><span className="camera-link"><Camera size={14} /> Use mobile camera</span></>}<input type="file" accept="image/*" capture="environment" onChange={(e) => uploadPhoto(e, "backPhoto")} /></label><label className={`photo-upload ${form.livePhoto ? "has-photo" : ""}`}>{form.livePhoto ? <img src={form.livePhoto} alt="Guest live photo" /> : <><Camera size={25} /><b>Guest live photo</b><small>Optional · capture live guest photo</small><span className="camera-link"><Camera size={14} /> Use mobile camera</span></>}<input type="file" accept="image/*" capture="environment" onChange={(e) => uploadPhoto(e, "livePhoto")} /></label></div><button className="scan-button" type="button" onClick={scanId} disabled={ocrBusy || (!form.frontPhoto && !form.backPhoto)}><Sparkles size={17} />{ocrBusy ? "Reading ID card..." : "Auto-fill details from ID"}<span>OCR</span></button><p className="scan-hint">Free on-device AI OCR extracts Aadhaar, PAN, Passport, and Driving License details. Always verify with the guest.</p><div className="form-section-label section-spaced"><span>03</span> Stay details</div><div className="form-grid"><div className="field field-wide"><label>{checkinBookingRooms.length > 1 ? "Rooms included in this one check-in" : "Rooms for this one guest"} <em>*</em> {!checkinBookingId && <span className="optional-label">ADD MULTIPLE ROOMS ON THIS SAME PAGE</span>}</label>{checkinBookingRooms.length > 1 ? <div className="checkin-rooms-summary"><div>{checkinBookingRooms.map((room) => <span key={room}>Room {room}</span>)}</div><small>Completing this page will check the same guest into all {checkinBookingRooms.length} rooms together.</small></div> : checkinBookingId ? <select value={form.room} onChange={(e) => changeForm("room", e.target.value)} required><option value="">Select an available room</option>{availableRooms.map((room) => <option key={room} value={room}>Room {room}</option>)}</select> : <><div className="multi-room-list">{checkinRoomRows.map((room, index) => <div className="multi-room-row" key={index}><span className="multi-room-label"><BedDouble size={16} /> Room {index + 1}</span><select value={room} onChange={(e) => setDirectCheckinRoom(index, e.target.value)} required={index === 0} aria-label={`Check-in room ${index + 1}`}><option value="">Select available room</option>{availableRooms.filter((candidate) => candidate === room || !checkinRooms.includes(candidate)).map((candidate) => { const taken = Boolean(candidate && upcomingBookings.some((b) => bookingRooms(b).includes(candidate) && overlaps(bookingForm.arrival, bookingForm.departure, b.arrival, b.departure))); return <option key={candidate} value={candidate}>Room {candidate}{taken ? " (Booked on these dates)" : ""}</option>; })}</select>{checkinRoomRows.length > 1 && <button type="button" className="remove-room-btn" onClick={() => removeDirectCheckinRoom(index)}><X size={15} /> Remove</button>}</div>)}</div><button type="button" className="add-room-btn" onClick={addDirectCheckinRoom}><Plus size={16} /> Add another room</button><small>{selectedCheckinRooms.length ? `${selectedCheckinRooms.length} room${selectedCheckinRooms.length > 1 ? "s" : ""} selected for this one guest: ${selectedCheckinRooms.join(", ")}` : "Select Room 1, then use “Add another room” for Room 2, Room 3, and more — all on this single check-in page."}</small></>}</div><div className="field"><label>Check-in <em>*</em></label><input type="datetime-local" value={toLocalInput(form.checkIn)} onChange={(e) => changeForm("checkIn", new Date(e.target.value).toISOString())} required /></div><div className="field"><label>Expected check-out <em>*</em></label><input type="datetime-local" value={toLocalInput(form.checkOut)} onChange={(e) => changeForm("checkOut", new Date(e.target.value).toISOString())} required /></div><div className="field"><label>Purpose of visit <span className="optional-label">OPTIONAL</span></label><input value={form.purposeOfVisit} onChange={(e) => changeForm("purposeOfVisit", e.target.value)} placeholder="Tourism, business, family visit..." list="checkin-purpose-options" /></div><div className="field"><label>Advance payment (₹) <span className="optional-label">OPTIONAL</span></label><div className="money-input"><span>₹</span><input type="number" min="0" step="1" inputMode="decimal" value={form.advancePayment} onChange={(e) => changeForm("advancePayment", e.target.value)} placeholder="0" /></div><small>Leave blank if no advance was paid.</small></div></div><datalist id="checkin-purpose-options"><option value="Tourism" /><option value="Business" /><option value="Family visit" /><option value="Function / Event" /><option value="Medical" /><option value="Transit" /></datalist><datalist id="nationality-options-checkin"><option value="Indian" /><option value="Foreigner" /><option value="NRI" /><option value="Other" /></datalist></div><div className="modal-footer"><span><ShieldCheck size={16} /> Saved securely on this device</span><div><button className="btn-secondary" type="button" onClick={() => { setShowForm(false); setCheckinBookingId(""); setCheckinBookingRooms([]); setCheckinRooms([""]); }}>Cancel</button><button className="btn-primary" type="submit">{effectiveCheckinRoomCount > 1 ? `Complete check-in for ${effectiveCheckinRoomCount} rooms` : "Complete check-in"} <ArrowRight size={17} /></button></div></div></form></div></div>}
+    {showForm && <div className="modal-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) setShowForm(false); }}><div className="checkin-modal"><div className="modal-header"><div><div className="small-eyebrow">GUEST REGISTRATION</div><h2>New check-in</h2><p>One guest can check into multiple rooms on this single page using â€œAdd another roomâ€.</p></div><button className="modal-close" onClick={() => setShowForm(false)} aria-label="Close"><X size={21} /></button></div><form onSubmit={saveCheckin}><div className="modal-body"><div className="form-section-label"><span>01</span> Guest information</div><div className="form-grid"><div className="field"><label>Mobile number <em>*</em></label><input type="tel" value={form.mobile} onChange={(e) => changeForm("mobile", e.target.value)} placeholder="Enter mobile number" required /></div><div className="field"><label>Full name <em>*</em></label><input value={form.name} onChange={(e) => changeForm("name", e.target.value)} placeholder="As shown on ID" required /></div></div>{returningName && <div className="returning-notice"><Sparkles size={17} /><span>Welcome back, <b>{returningName}!</b> We filled in their previous details. Please review them.</span></div>}<div className="form-grid"><div className="field"><label>ID type <em>*</em></label><select value={form.idType} onChange={(e) => changeForm("idType", e.target.value)}><option>Aadhaar Card</option><option>PAN Card</option><option>Passport</option><option>Driving License</option><option>Voter ID</option><option>National ID</option><option>Other</option></select></div><div className="field"><label>ID number <em>*</em></label><input value={form.idNumber} onChange={(e) => changeForm("idNumber", e.target.value)} placeholder="Enter ID number" required /></div><div className="field"><label>Date of birth</label><input type="date" value={form.dob} onChange={(e) => changeForm("dob", e.target.value)} /></div><div className="field"><label>Address</label><input value={form.address} onChange={(e) => changeForm("address", e.target.value)} placeholder="City, state or full address" /></div><div className="field"><label>Nationality <span className="optional-label">OPTIONAL</span></label><input value={form.nationality || ""} onChange={(e) => changeForm("nationality", e.target.value)} placeholder="Indian / foreigner / other" list="nationality-options-checkin" /></div></div><div className="form-section-label section-spaced"><span>02</span> ID & guest photos <span className="optional-label">OPTIONAL</span></div><p className="camera-help"><Camera size={16} /> Attach ID and the optional live photo using the <b>mobile camera link</b>, or upload existing photos.</p><div className="photo-grid"><label className={`photo-upload ${form.frontPhoto ? "has-photo" : ""}`}>{form.frontPhoto ? <img src={form.frontPhoto} alt="Front of ID" /> : <><ImagePlus size={25} /><b>Front of ID</b><small>Tap to upload ID photo</small><span className="camera-link"><Camera size={14} /> Use mobile camera</span></>}<input type="file" accept="image/*" capture="environment" onChange={(e) => uploadPhoto(e, "frontPhoto")} /></label><label className={`photo-upload ${form.backPhoto ? "has-photo" : ""}`}>{form.backPhoto ? <img src={form.backPhoto} alt="Back of ID" /> : <><Camera size={25} /><b>Back of ID</b><small>Tap to upload ID photo</small><span className="camera-link"><Camera size={14} /> Use mobile camera</span></>}<input type="file" accept="image/*" capture="environment" onChange={(e) => uploadPhoto(e, "backPhoto")} /></label><label className={`photo-upload ${form.livePhoto ? "has-photo" : ""}`}>{form.livePhoto ? <img src={form.livePhoto} alt="Guest live photo" /> : <><Camera size={25} /><b>Guest live photo</b><small>Optional · capture live guest photo</small><span className="camera-link"><Camera size={14} /> Use mobile camera</span></>}<input type="file" accept="image/*" capture="environment" onChange={(e) => uploadPhoto(e, "livePhoto")} /></label></div><button className="scan-button" type="button" onClick={scanId} disabled={ocrBusy || (!form.frontPhoto && !form.backPhoto)}><Sparkles size={17} />{ocrBusy ? "Reading ID card..." : "Auto-fill details from ID"}<span>OCR</span></button><p className="scan-hint">Free on-device AI OCR extracts Aadhaar, PAN, Passport, and Driving License details. Always verify with the guest.</p><div className="form-section-label section-spaced"><span>03</span> Stay details</div><div className="form-grid"><div className="field field-wide"><label>{checkinBookingRooms.length > 1 ? "Rooms included in this one check-in" : "Rooms for this one guest"} <em>*</em> {!checkinBookingId && <span className="optional-label">ADD MULTIPLE ROOMS ON THIS SAME PAGE</span>}</label>{checkinBookingRooms.length > 1 ? <div className="checkin-rooms-summary"><div>{checkinBookingRooms.map((room) => <span key={room}>Room {room}</span>)}</div><small>Completing this page will check the same guest into all {checkinBookingRooms.length} rooms together.</small></div> : checkinBookingId ? <select value={form.room} onChange={(e) => changeForm("room", e.target.value)} required><option value="">Select an available room</option>{availableRooms.map((room) => <option key={room} value={room}>Room {room}</option>)}</select> : <><div className="multi-room-list">{checkinRoomRows.map((room, index) => <div className="multi-room-row" key={index}><span className="multi-room-label"><BedDouble size={16} /> Room {index + 1}</span><select value={room} onChange={(e) => setDirectCheckinRoom(index, e.target.value)} required={index === 0} aria-label={`Check-in room ${index + 1}`}><option value="">Select available room</option>{availableRooms.filter((candidate) => candidate === room || !checkinRooms.includes(candidate)).map((candidate) => <option key={candidate} value={candidate}>Room {candidate}</option>)}</select>{checkinRoomRows.length > 1 && <button type="button" className="remove-room-btn" onClick={() => removeDirectCheckinRoom(index)}><X size={15} /> Remove</button>}</div>)}</div><button type="button" className="add-room-btn" onClick={addDirectCheckinRoom}><Plus size={16} /> Add another room</button><small>{selectedCheckinRooms.length ? `${selectedCheckinRooms.length} room${selectedCheckinRooms.length > 1 ? "s" : ""} selected for this one guest: ${selectedCheckinRooms.join(", ")}` : "Select Room 1, then use â€œAdd another roomâ€ for Room 2, Room 3, and more â€” all on this single check-in page."}</small></>}</div><div className="field"><label>Check-in <em>*</em></label><input type="datetime-local" value={toLocalInput(form.checkIn)} onChange={(e) => changeForm("checkIn", new Date(e.target.value).toISOString())} required /></div><div className="field"><label>Expected check-out <em>*</em></label><input type="datetime-local" value={toLocalInput(form.checkOut)} onChange={(e) => changeForm("checkOut", new Date(e.target.value).toISOString())} required /></div><div className="field"><label>Purpose of visit <span className="optional-label">OPTIONAL</span></label><input value={form.purposeOfVisit} onChange={(e) => changeForm("purposeOfVisit", e.target.value)} placeholder="Tourism, business, family visit..." list="checkin-purpose-options" /></div><div className="field"><label>Advance payment (â‚¹) <span className="optional-label">OPTIONAL</span></label><div className="money-input"><span>â‚¹</span><input type="number" min="0" step="1" inputMode="decimal" value={form.advancePayment} onChange={(e) => changeForm("advancePayment", e.target.value)} placeholder="0" /></div><small>Leave blank if no advance was paid.</small></div></div><datalist id="checkin-purpose-options"><option value="Tourism" /><option value="Business" /><option value="Family visit" /><option value="Function / Event" /><option value="Medical" /><option value="Transit" /></datalist><datalist id="nationality-options-checkin"><option value="Indian" /><option value="Foreigner" /><option value="NRI" /><option value="Other" /></datalist></div><div className="modal-footer"><span><ShieldCheck size={16} /> Saved securely on this device</span><div><button className="btn-secondary" type="button" onClick={() => { setShowForm(false); setCheckinBookingId(""); setCheckinBookingRooms([]); setCheckinRooms([""]); }}>Cancel</button><button className="btn-primary" type="submit">{effectiveCheckinRoomCount > 1 ? `Complete check-in for ${effectiveCheckinRoomCount} rooms` : "Complete check-in"} <ArrowRight size={17} /></button></div></div></form></div></div>}
     {receiptPreview && (
       <div className="modal-backdrop receipt-modal-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) setReceiptPreview(null); }}>
         <div className="receipt-modal" role="dialog" aria-modal="true" aria-label="PDF receipt preview">
@@ -1446,11 +1330,10 @@ export default function HomePage() {
             <div>
               <div className="small-eyebrow">PDF RECEIPT READY</div>
               <h2>{receiptPreview.receiptLabel === "ROOM BOOKING RECEIPT" ? "Booking receipt" : "Registration receipt"}</h2>
-              <p>Single-page receipt — print it or download the PDF.</p>
+              <p>Single-page receipt â€” print it or download the PDF.</p>
             </div>
             <button className="modal-close" onClick={() => setReceiptPreview(null)} aria-label="Close"><X size={21} /></button>
           </div>
-
           <div className="receipt-modal-body">
             <div className="receipt-print-area">
               <div className="receipt-print-kicker">{receiptPreview.receiptLabel}</div>
@@ -1466,15 +1349,15 @@ export default function HomePage() {
                   {[
                     ["Guest name", receiptPreview.stay.name],
                     ["Mobile number", receiptPreview.stay.mobile],
-                    ["Nationality", receiptPreview.stay.nationality || "—"],
-                    ["Date of birth", receiptPreview.stay.dob || "—"],
+                    ["Nationality", receiptPreview.stay.nationality || "â€”"],
+                    ["Date of birth", receiptPreview.stay.dob || "â€”"],
                     ["ID type", receiptPreview.stay.idType],
                     ["ID number", receiptPreview.stay.idNumber],
-                    ["Address", receiptPreview.stay.address || "—"],
+                    ["Address", receiptPreview.stay.address || "â€”"],
                     ["Room number", receiptPreview.stay.room],
                     ["Check-in / Arrival", `${fmtDate(receiptPreview.stay.checkIn)} · ${fmtTime(receiptPreview.stay.checkIn)}`],
                     ["Check-out / Departure", `${fmtDate(receiptPreview.stay.checkOut)} · ${fmtTime(receiptPreview.stay.checkOut)}`],
-                    ["Purpose of visit", receiptPreview.stay.purposeOfVisit || "—"],
+                    ["Purpose of visit", receiptPreview.stay.purposeOfVisit || "â€”"],
                     ["Advance payment", fmtMoney(receiptPreview.stay.advancePayment)],
                     ["Status", receiptPreview.statusLabel],
                   ].map(([label, value]) => (
@@ -1497,7 +1380,6 @@ export default function HomePage() {
               <img className="receipt-print-logo" src={LOGONEW_IMAGE} alt="StarTech Solutions" />
             </div>
           </div>
-
           <div className="modal-footer receipt-modal-actions">
             <button className="btn-secondary" type="button" onClick={printReceiptPreview}><Printer size={17} /> Print</button>
             <button className="btn-primary" type="button" onClick={downloadReceiptPreview}><Download size={17} /> Download PDF</button>
@@ -1516,7 +1398,7 @@ export default function HomePage() {
             {[["Room(s)", bookingRooms(selectedBooking).join(", ")], ["Nationality", selectedBooking.nationality || "Not provided"], ["Guests", String(selectedBooking.guests)], ["Arrival", `${fmtDate(selectedBooking.arrival)} at ${fmtTime(selectedBooking.arrival)}`], ["Departure", `${fmtDate(selectedBooking.departure)} at ${fmtTime(selectedBooking.departure)}`], ["Purpose of visit", selectedBooking.purposeOfVisit || "Not provided"], ["Advance payment", fmtMoney(selectedBooking.advancePayment)], ["Booked by", selectedBooking.createdBy], ["Booking created", fmtDate(selectedBooking.createdAt)]].map(([label, value]) => <div key={label}><small>{label}</small><strong>{value}</strong></div>)}
           </div>
           <div className="booking-room-list">
-            <small>Reserved rooms — check in all rooms together, or use a room button only if needed</small>
+            <small>Reserved rooms â€” check in all rooms together, or use a room button only if needed</small>
             {bookingRooms(selectedBooking).map((room) => {
               const checkedIn = checkedInRoomsForBooking(selectedBooking).has(room);
               return <div className="booking-room-row" key={room}><span><BedDouble size={17} /> Room {room}</span><span className={`status-pill ${checkedIn ? "booking-status-checked-in" : "booking-status-booked"}`}><i />{checkedIn ? "Checked in" : "Reserved"}</span>{selectedBooking.status === "booked" && !checkedIn && <button className="btn-primary compact-action" onClick={() => openBookingCheckin(selectedBooking, room)}><Check size={15} /> Check-in Room {room}</button>}</div>;
@@ -1533,15 +1415,12 @@ export default function HomePage() {
       </div>
     </div>}
     {selectedStay && <div className="modal-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) setSelectedStay(null); }}><div className="details-modal"><div className="modal-header"><div><div className="small-eyebrow">REGISTRATION DETAILS</div><h2>Guest details</h2></div><button className="modal-close" onClick={() => setSelectedStay(null)}><X size={21} /></button></div><div className="details-body"><div className="detail-person"><span className="avatar avatar-mint">{initials(selectedStay.name)}</span><div><h3>{selectedStay.name}</h3><p>{selectedStay.mobile}</p></div><span className={`status-pill ${selectedStay.status === "active" ? "status-active" : "status-done"}`}><i />{selectedStay.status === "active" ? "Checked in" : "Checked out"}</span></div><a className="call-guest-card" href={phoneHref(selectedStay.mobile)}><span><PhoneCall size={20} /></span><span><b>Call {selectedStay.name}</b><small>{selectedStay.mobile}</small></span><ArrowRight size={17} /></a><div className="detail-grid">{[["Room", selectedStay.room], ["Nationality", selectedStay.nationality || "Not provided"], ["ID type", selectedStay.idType], ["ID number", selectedStay.idNumber], ["Date of birth", selectedStay.dob || "Not provided"], ["Check-in", `${fmtDate(selectedStay.checkIn)} at ${fmtTime(selectedStay.checkIn)}`], ["Check-out", `${fmtDate(selectedStay.checkOut)} at ${fmtTime(selectedStay.checkOut)}`], ["Purpose of visit", selectedStay.purposeOfVisit || "Not provided"], ["Advance payment", fmtMoney(selectedStay.advancePayment)], ["Address", selectedStay.address || "Not provided"], ["Registered by", selectedStay.createdBy]].map(([label, value]) => <div key={label}><small>{label}</small><strong>{value}</strong></div>)}</div>{(selectedStay.frontPhoto || selectedStay.backPhoto || selectedStay.livePhoto) && <div className="detail-photos">{selectedStay.frontPhoto && <img src={selectedStay.frontPhoto} alt="Front of ID" />}{selectedStay.backPhoto && <img src={selectedStay.backPhoto} alt="Back of ID" />}{selectedStay.livePhoto && <img src={selectedStay.livePhoto} alt="Guest live photo" />}</div>}</div><div className="details-footer"><button className="btn-secondary" onClick={() => downloadReceipt(selectedStay)}><Download size={17} /> Download PDF</button><button className="btn-secondary" onClick={() => void shareReceipt(selectedStay)}><Share2 size={17} /> Share PDF</button>{selectedStay.status === "active" && <button className="btn-primary" onClick={() => checkout(selectedStay)}><Check size={17} /> Check out guest</button>}</div></div></div>}
-    {showTeamForm && <div className="modal-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) { setShowTeamForm(false); setEditingAccountId(null); } }}><div className="small-modal"><div className="modal-header"><div><div className="small-eyebrow">{isSuperAdmin ? "USER MANAGEMENT" : "TEAM ACCESS"}</div><h2>{editingAccountId ? "Edit user / Reset password" : isSuperAdmin ? "Add User" : "Add team member"}</h2></div><button className="modal-close" onClick={() => { setShowTeamForm(false); setEditingAccountId(null); }}><X size={21} /></button></div><form onSubmit={saveStaff}>
-<div className="small-modal-body"><div className="field"><label>Full name</label><input required value={staffForm.name} onChange={(e) => setStaffForm({ ...staffForm, name: e.target.value })} placeholder="e.g. Jamie Lee" /></div><div className="field"><label>Username / User ID</label><input required value={staffForm.username} onChange={(e) => setStaffForm({ ...staffForm, username: e.target.value })} placeholder="e.g. jamie" /></div><div className="field"><label>Password {editingAccountId ? <span className="optional-label">LEAVE BLANK TO KEEP</span> : <em>*</em>}</label><input required={!editingAccountId} minLength={6} type="password" value={staffForm.password} onChange={(e) => setStaffForm({ ...staffForm, password: e.target.value })} placeholder={editingAccountId ? "Keep current password" : "At least 6 characters"} /></div><div className="form-grid modal-two-col"><div className="field"><label>Recovery email <span className="optional-label">OPTIONAL</span></label><input type="email" value={staffForm.recoveryEmail} onChange={(e) => setStaffForm({ ...staffForm, recoveryEmail: e.target.value })} placeholder="recovery@example.com" /></div><div className="field"><label>Mobile <span className="optional-label">OPTIONAL</span></label><input type="tel" value={staffForm.mobile} onChange={(e) => setStaffForm({ ...staffForm, mobile: e.target.value })} placeholder="9876543210" /></div></div><div className="field"><label>{isSuperAdmin ? "Assign under Client / Property" : "Assigned property"}</label><select value={staffForm.propertyId} onChange={(e) => setStaffForm({ ...staffForm, propertyId: e.target.value })}>{visibleProperties.map((p) => { const clientAdmin = data.accounts.find((acc) => acc.role === "client" && acc.propertyId === p.id); return <option key={p.id} value={p.id}>{p.name}{clientAdmin ? ` — Admin: ${clientAdmin.name} (@${clientAdmin.username})` : ""}</option>; })}</select></div></div><div className="modal-footer"><button className="btn-secondary" type="button" onClick={() => { setShowTeamForm(false); setEditingAccountId(null); }}>Cancel</button><button className="btn-primary" type="submit">{editingAccountId ? "Save / Reset Password" : "Create account"} <ArrowRight size={17} /></button></div></form></div></div>}
-    {showPropertyForm && <div className="modal-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) setShowPropertyForm(false); }}><div className="small-modal"><div className="modal-header"><div><div className="small-eyebrow">GROW YOUR WORKSPACE</div><h2>Add a property</h2></div><button className="modal-close" onClick={() => setShowPropertyForm(false)}><X size={21} /></button></div><form onSubmit={addProperty}>
-<div className="small-modal-body"><div className="field"><label>Property name</label><input required value={propertyForm.name} onChange={(e) => setPropertyForm({ ...propertyForm, name: e.target.value })} placeholder="e.g. Mountain View Lodge" /></div><div className="field"><label>Location</label><input required value={propertyForm.location} onChange={(e) => setPropertyForm({ ...propertyForm, location: e.target.value })} placeholder="City, region" /></div><div className="field"><label>Room numbers</label><textarea required rows={3} value={propertyForm.rooms} onChange={(e) => setPropertyForm({ ...propertyForm, rooms: e.target.value })} placeholder="101, 102, 103, 104" /></div><div className="field"><label>Admin email</label><input type="email" required value={propertyForm.adminEmail} onChange={(e) => setPropertyForm({ ...propertyForm, adminEmail: e.target.value })} placeholder="admin@example.com" /></div></div><div className="modal-footer"><button className="btn-secondary" type="button" onClick={() => setShowPropertyForm(false)}>Cancel</button><button className="btn-primary" type="submit">Add property <ArrowRight size={17} /></button></div></form></div></div>}
+    {showTeamForm && <div className="modal-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) { setShowTeamForm(false); setEditingAccountId(null); } }}><div className="small-modal"><div className="modal-header"><div><div className="small-eyebrow">{isSuperAdmin ? "USER MANAGEMENT" : "TEAM ACCESS"}</div><h2>{editingAccountId ? "Edit user / Reset password" : isSuperAdmin ? "Add User" : "Add team member"}</h2></div><button className="modal-close" onClick={() => { setShowTeamForm(false); setEditingAccountId(null); }}><X size={21} /></button></div><form onSubmit={saveStaff}><div className="small-modal-body"><div className="field"><label>Full name</label><input required value={staffForm.name} onChange={(e) => setStaffForm({ ...staffForm, name: e.target.value })} placeholder="e.g. Jamie Lee" /></div><div className="field"><label>Username / User ID</label><input required value={staffForm.username} onChange={(e) => setStaffForm({ ...staffForm, username: e.target.value })} placeholder="e.g. jamie" /></div><div className="field"><label>Password {editingAccountId ? <span className="optional-label">LEAVE BLANK TO KEEP</span> : <em>*</em>}</label><input required={!editingAccountId} minLength={6} type="password" value={staffForm.password} onChange={(e) => setStaffForm({ ...staffForm, password: e.target.value })} placeholder={editingAccountId ? "Keep current password" : "At least 6 characters"} /></div><div className="form-grid modal-two-col"><div className="field"><label>Recovery email <span className="optional-label">OPTIONAL</span></label><input type="email" value={staffForm.recoveryEmail} onChange={(e) => setStaffForm({ ...staffForm, recoveryEmail: e.target.value })} placeholder="recovery@example.com" /></div><div className="field"><label>Mobile <span className="optional-label">OPTIONAL</span></label><input type="tel" value={staffForm.mobile} onChange={(e) => setStaffForm({ ...staffForm, mobile: e.target.value })} placeholder="9876543210" /></div></div><div className="field"><label>{isSuperAdmin ? "Assign under Client / Property" : "Assigned property"}</label><select value={staffForm.propertyId} onChange={(e) => setStaffForm({ ...staffForm, propertyId: e.target.value })}>{visibleProperties.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></div></div><div className="modal-footer"><button className="btn-secondary" type="button" onClick={() => { setShowTeamForm(false); setEditingAccountId(null); }}>Cancel</button><button className="btn-primary" type="submit">{editingAccountId ? "Save / Reset Password" : "Create account"} <ArrowRight size={17} /></button></div></form></div></div>}
+    {showPropertyForm && <div className="modal-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) setShowPropertyForm(false); }}><div className="small-modal"><div className="modal-header"><div><div className="small-eyebrow">GROW YOUR WORKSPACE</div><h2>Add a property</h2></div><button className="modal-close" onClick={() => setShowPropertyForm(false)}><X size={21} /></button></div><form onSubmit={addProperty}><div className="small-modal-body"><div className="field"><label>Property name</label><input required value={propertyForm.name} onChange={(e) => setPropertyForm({ ...propertyForm, name: e.target.value })} placeholder="e.g. Mountain View Lodge" /></div><div className="field"><label>Location</label><input required value={propertyForm.location} onChange={(e) => setPropertyForm({ ...propertyForm, location: e.target.value })} placeholder="City, region" /></div><div className="field"><label>Room numbers</label><textarea required rows={3} value={propertyForm.rooms} onChange={(e) => setPropertyForm({ ...propertyForm, rooms: e.target.value })} placeholder="101, 102, 103, 104" /></div><div className="field"><label>Admin email</label><input type="email" required value={propertyForm.adminEmail} onChange={(e) => setPropertyForm({ ...propertyForm, adminEmail: e.target.value })} placeholder="admin@example.com" /></div></div><div className="modal-footer"><button className="btn-secondary" type="button" onClick={() => setShowPropertyForm(false)}>Cancel</button><button className="btn-primary" type="submit">Add property <ArrowRight size={17} /></button></div></form></div></div>}
     {showClientForm && isSuperAdmin && <div className="modal-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) { setShowClientForm(false); setEditingClientId(null); } }}>
       <div className="small-modal client-modal">
         <div className="modal-header"><div><div className="small-eyebrow">ADMIN & CLIENT PORTAL SETUP</div><h2>{editingClientId ? "View / Edit Client" : "Add Client"}</h2><p>{editingClientId ? "Update the property and Client App login details." : "Create a property portal and Client App login."}</p></div><button className="modal-close" onClick={() => { setShowClientForm(false); setEditingClientId(null); }} aria-label="Close"><X size={21} /></button></div>
         <form onSubmit={saveClient}>
-
           <div className="small-modal-body">
             <div className="field"><label>Client / Property name</label><input required value={clientForm.propertyName} onChange={(e) => setClientForm({ ...clientForm, propertyName: e.target.value })} placeholder="e.g. Mountain View Lodge" /></div>
             <div className="field"><label>Location</label><input required value={clientForm.location} onChange={(e) => setClientForm({ ...clientForm, location: e.target.value })} placeholder="City, region" /></div>
@@ -1564,22 +1443,3 @@ export default function HomePage() {
     {installModal}
   </div>;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
