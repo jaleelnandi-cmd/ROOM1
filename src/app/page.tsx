@@ -896,11 +896,11 @@ export default function HomePage() {
           <div className="corridor-perspective">
             <div className="corridor-ceiling-glow" />
             <div className="corridor-wall-left">
-              <span className="corridor-door-plate">101
+              <span className="corridor-door-plate">101</span>
               <span className="corridor-sconce" />
             </div>
             <div className="corridor-wall-right">
-              <span className="corridor-door-plate">102
+              <span className="corridor-door-plate">102</span>
               <span className="corridor-sconce" />
             </div>
             <div className="corridor-foyer-arch">
