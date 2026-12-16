@@ -900,3 +900,106 @@
     display: block !important;
   }
 }
+
+/* --- Unified Full-Screen Responsive Layout (Desktop + Mobile, Zero Clipping) --- */
+html, body {
+  margin: 0 !important;
+  padding: 0 !important;
+  width: 100% !important;
+  min-height: 100dvh !important;
+  overflow-x: hidden !important;
+}
+
+.login-page.hotel-corridor-stage {
+  width: 100% !important;
+  min-height: 100dvh !important;
+  box-sizing: border-box !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 10px !important;
+  padding: 14px 16px 24px !important;
+}
+
+.login-page.hotel-corridor-stage .hotel-brand-plate {
+  width: 100% !important;
+  max-width: 520px !important;
+  margin: 0 auto !important;
+  padding: 4px 10px !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.login-page.hotel-corridor-stage .hotel-brand-plate img {
+  max-height: 54px !important;
+  width: auto !important;
+  object-fit: contain !important;
+  border-radius: 10px !important;
+}
+
+.login-page.hotel-corridor-stage .login-card.hotel-glass-card {
+  width: 100% !important;
+  max-width: 460px !important;
+  margin: 0 auto !important;
+  padding: 18px 20px !important;
+  border-radius: 20px !important;
+  box-sizing: border-box !important;
+}
+
+.login-page.hotel-corridor-stage .login-card.hotel-glass-card form {
+  gap: 8px !important;
+}
+
+.login-page.hotel-corridor-stage .login-card.hotel-glass-card input {
+  min-height: 38px !important;
+  padding: 7px 12px !important;
+  box-sizing: border-box !important;
+}
+
+/* Desktop wide screen: balanced full-screen stage without cramped card */
+@media (min-width: 900px) {
+  .login-page.hotel-corridor-stage {
+    padding: 20px 32px 28px !important;
+    gap: 12px !important;
+  }
+
+  .login-page.hotel-corridor-stage .login-card.hotel-glass-card {
+    max-width: 540px !important;
+    padding: 22px 28px !important;
+  }
+}
+
+/* Mobile screen: clean edge margin so nothing touches or clips at sides */
+@media (max-width: 640px) {
+  .login-page.hotel-corridor-stage {
+    justify-content: flex-start !important;
+    padding: 12px 12px 28px !important;
+    gap: 8px !important;
+  }
+
+  .login-page.hotel-corridor-stage .login-card.hotel-glass-card {
+    max-width: 100% !important;
+    padding: 14px 14px 16px !important;
+    border-radius: 16px !important;
+  }
+
+  .login-page.hotel-corridor-stage .hotel-footer-bar {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    margin-top: 6px !important;
+  }
+
+  .login-page.hotel-corridor-stage .hotel-caption {
+    text-align: center !important;
+    margin-top: 4px !important;
+    padding-bottom: 12px !important;
+    font-size: 11px !important;
+  }
+}
