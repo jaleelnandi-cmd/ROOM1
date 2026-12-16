@@ -904,7 +904,7 @@ export default function HomePage() {
               <span className="corridor-sconce" />
             </div>
             <div className="corridor-foyer-arch">
-              <span className="foyer-tag">LOUNGE &amp; FOYER
+              <span className="foyer-tag">LOUNGE &amp; FOYER</span>
             </div>
             <div className="corridor-floor" />
           </div>
