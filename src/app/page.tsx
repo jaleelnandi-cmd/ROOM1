@@ -1050,7 +1050,7 @@ export default function HomePage() {
       <div className="sidebar-top">
         <div className="sidebar-brand-lockup">
           <Brand />
-          <span className="sidebar-brand-copy"><strong>StarTech</strong><small>Hospitality Suite</small>
+          <span className="sidebar-brand-copy"><strong>StarTech</strong><small>Hospitality Suite</small></span>
         </div>
         <button className="mobile-close" onClick={() => setIsMenuOpen(false)} aria-label="Close menu"><X size={20} /></button>
       </div>
