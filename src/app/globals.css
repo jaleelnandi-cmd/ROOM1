@@ -317,3 +317,89 @@
 .vacate-red,.booking-red{color:#dc2626 !important;font-weight:700}
 @media(min-width:1021px){.full-room-grid{grid-template-columns:repeat(5,minmax(0,1fr)) !important}}
 @media(max-width:720px){.home-quick-actions{grid-template-columns:1fr}}
+
+/* Mobile modal centering, border, and overflow guard */
+.checkin-modal,
+.details-modal,
+.small-modal {
+  box-sizing: border-box;
+  max-width: calc(100vw - 24px);
+  border: 1px solid var(--line, #dbe6df);
+  overflow-x: hidden;
+}
+
+.modal-body,
+.small-modal-body,
+.details-body {
+  box-sizing: border-box;
+  overflow-x: hidden;
+  max-width: 100%;
+}
+
+.modal-header h2,
+.modal-header p,
+.small-eyebrow,
+.field label,
+.photo-upload,
+.photo-upload b,
+.photo-upload small,
+.camera-help,
+.scan-hint {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+@media (max-width: 640px) {
+  .modal-backdrop {
+    padding: 12px;
+  }
+
+  .checkin-modal,
+  .details-modal,
+  .small-modal {
+    width: 100%;
+    max-width: calc(100vw - 24px);
+    max-height: calc(100dvh - 24px);
+    margin: 0 auto;
+    border-radius: 14px;
+    border: 1px solid #cbd9ce;
+  }
+
+  .modal-header {
+    padding: 16px;
+    gap: 10px;
+  }
+
+  .modal-header h2 {
+    font-size: 19px;
+    line-height: 1.25;
+  }
+
+  .modal-body,
+  .small-modal-body,
+  .details-body {
+    padding: 16px;
+  }
+
+  .form-grid,
+  .photo-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .modal-footer,
+  .details-footer {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding: 14px 16px;
+  }
+
+  .modal-footer > div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+}
+
