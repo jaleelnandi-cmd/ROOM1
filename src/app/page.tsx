@@ -379,14 +379,65 @@ export default function HomePage() {
   const isAdminTheme = portal === "admin" || user?.role === "super-admin";
   const adminSurfaceStyle = isAdminTheme ? { backgroundColor: "#fff1f2", borderColor: "#fecdd3" } : undefined;
   const login = async (event: FormEvent) => {
-    event.preventDefault(); if (!data) return;
+    event.preventDefault();
+    if (!data) return;
+    setLoginError("");
+
     const hash = await passwordHash(loginPassword);
-    const identifierInput = loginName.trim().toLowerCase(); const found = data.accounts.find((a) => (a.username.toLowerCase() === identifierInput || (a.mobile || "").trim().toLowerCase() === identifierInput) && a.passwordHash === hash);
-    if (!found) { setLoginError("That username or password doesn't look right."); return; }
+    const identifierInput = loginName.trim().toLowerCase();
+
+    let currentData = data;
+    let found = currentData.accounts.find(
+      (a) =>
+        (a.username.toLowerCase() === identifierInput || (a.mobile || "").trim().toLowerCase() === identifierInput) &&
+        a.passwordHash === hash
+    );
+
+    if (!found && online) {
+      try {
+        const res = await fetch("/api/auth/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ identifier: loginName.trim(), passwordHash: hash }),
+        });
+        if (res.ok) {
+          const payload = await res.json();
+          if (payload?.account && payload?.workspace) {
+            const ws = payload.workspace;
+            const mergedAccounts = Array.isArray(ws.accounts) && ws.accounts.length > 0 ? ws.accounts : currentData.accounts;
+            const mergedProperties = Array.isArray(ws.properties) && ws.properties.length > 0 ? ws.properties : currentData.properties;
+            const mergedStays = Array.isArray(ws.stays) ? ws.stays : currentData.stays;
+            const mergedBookings = Array.isArray(ws.bookings) ? ws.bookings : currentData.bookings;
+
+            currentData = {
+              ...currentData,
+              installationId: ws.installationId || currentData.installationId,
+              accounts: mergedAccounts,
+              properties: mergedProperties,
+              stays: mergedStays,
+              bookings: mergedBookings,
+              updatedAt: new Date().toISOString(),
+            };
+            setData(currentData);
+            await saveData(currentData);
+            found = currentData.accounts.find((a) => a.id === payload.account.id) || payload.account;
+          }
+        }
+      } catch {
+        // Fall through to invalid credentials message if offline/unreachable
+      }
+    }
+
+    if (!found) {
+      setLoginError("That username or password doesn't look right.");
+      return;
+    }
+
     if (found.role === "super-admin" && portal !== "admin") {
       setLoginError("Please use Admin Login below to access the Admin page.");
       return;
     }
+
     const resolvedPortal: Portal = found.role === "super-admin" ? "admin" : found.role === "client" ? "client" : "user";
     setPortal(resolvedPortal);
     if (rememberDevice) {
@@ -396,7 +447,13 @@ export default function HomePage() {
       localStorage.removeItem("staywise-device-user");
       setDeviceAccountId(null);
     }
-    setUserId(found.id); setActivePropertyId(found.propertyId); localStorage.setItem("staywise-session", found.id); setLoginError(""); setLoginPassword(""); setTab("overview"); setShowRolePicker(false);
+    setUserId(found.id);
+    setActivePropertyId(found.propertyId || currentData.properties[0]?.id || "");
+    localStorage.setItem("staywise-session", found.id);
+    setLoginError("");
+    setLoginPassword("");
+    setTab("overview");
+    setShowRolePicker(false);
   };
   const continueOnThisDevice = () => {
     if (!data || !deviceAccountId) return;
