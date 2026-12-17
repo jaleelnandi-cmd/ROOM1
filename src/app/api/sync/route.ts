@@ -3,6 +3,7 @@ import { db } from "@/db";
 import { syncedAccounts, syncedBookings, syncedProperties, syncedStays } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import type { AppData } from "@/lib/store";
+import { ensureSyncedTables } from "@/db/ensure-tables";
 
 export const dynamic = "force-dynamic";
 
@@ -14,6 +15,7 @@ export async function POST(request: NextRequest) {
     }
     const bookings = Array.isArray(data.bookings) ? data.bookings : [];
     if (data.stays.length > 10000 || bookings.length > 10000 || data.accounts.length > 100 || data.properties.length > 100) return NextResponse.json({ error: "Workspace too large" }, { status: 413 });
+    await ensureSyncedTables();
     await db.transaction(async (tx) => {
       for (const property of data.properties) {
         await tx.insert(syncedProperties).values({ installationId: data.installationId, id: property.id, name: property.name, location: property.location, rooms: property.rooms, adminEmail: property.adminEmail, clientAdminId: property.clientAdminId || null }).onConflictDoUpdate({ target: [syncedProperties.installationId, syncedProperties.id], set: { name: property.name, location: property.location, rooms: property.rooms, adminEmail: property.adminEmail, clientAdminId: property.clientAdminId || null, updatedAt: new Date() } });
@@ -46,6 +48,7 @@ export async function GET(request: NextRequest) {
   const installationId = request.nextUrl.searchParams.get("installationId");
   if (!installationId || !/^[a-f0-9-]{36}$/i.test(installationId)) return NextResponse.json({ error: "Invalid installation ID" }, { status: 400 });
   try {
+    await ensureSyncedTables();
     const [properties, accounts, stays, bookings] = await Promise.all([
       db.select().from(syncedProperties).where(eq(syncedProperties.installationId, installationId)),
       db.select().from(syncedAccounts).where(eq(syncedAccounts.installationId, installationId)),

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
 import { syncedAccounts, syncedBookings, syncedProperties, syncedStays } from "@/db/schema";
 import { eq } from "drizzle-orm";
+import { ensureSyncedTables } from "@/db/ensure-tables";
 
 export const dynamic = "force-dynamic";
 
@@ -15,6 +16,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Missing credentials" }, { status: 400 });
     }
 
+    await ensureSyncedTables();
     const allAccounts = await db.select().from(syncedAccounts);
     const matchedAccount = allAccounts.find(
       (a) =>
