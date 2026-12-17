@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { Activity, ArrowDownRight, ArrowRight, BedDouble, Building2, CalendarCheck, CalendarDays, Camera, Check, CheckCircle2, ChevronDown, ChevronRight, Cloud, CloudOff, Download, Home, Hotel, ImagePlus, Info, LayoutDashboard, LogOut, Mail, MapPin, Menu, MoreHorizontal, Pencil, Phone, PhoneCall, Plus, Printer, Search, Settings, Share2, ShieldCheck, Smartphone, Sparkles, UserPlus, Users, Wallet, Wifi, X } from "lucide-react";
 import { loadData, makeUuid, passwordHash, saveData, toLocalInput, type Account, type AppData, type Booking, type Property, type Stay } from "@/lib/store";
@@ -136,6 +136,7 @@ export default function HomePage() {
   const [guestFilter, setGuestFilter] = useState<"all" | "active" | "checked-out">("all");
   const [loginName, setLoginName] = useState("");
   const [loginPassword, setLoginPassword] = useState("");
+  const [showLoginPassword, setShowLoginPassword] = useState(false);
   const [rememberDevice, setRememberDevice] = useState(true);
   const [deviceAccountId, setDeviceAccountId] = useState<string | null>(null);
   const [loginError, setLoginError] = useState("");
@@ -940,14 +941,10 @@ export default function HomePage() {
               </label>
               <label>
                 Password
-                <input
-                  autoComplete="current-password"
-                  placeholder="Enter your password"
-                  type="password"
-                  value={loginPassword}
-                  onChange={(e) => setLoginPassword(e.target.value)}
-                  required
-                />
+                <div style={{ position: "relative", display: "flex", alignItems: "center", width: "100%" }}>
+                  <input autoComplete="current-password" autoCapitalize="none" autoCorrect="off" spellCheck={false} placeholder="Enter your password" type={showLoginPassword ? "text" : "password"} value={loginPassword} onChange={(e) => setLoginPassword(e.target.value)} required style={{ width: "100%", paddingRight: "48px" }} />
+                  <button type="button" onClick={() => setShowLoginPassword((v) => !v)} aria-label={showLoginPassword ? "Hide password" : "Show password"} style={{ position: "absolute", right: "8px", background: "transparent", border: 0, cursor: "pointer", fontSize: "12px", fontWeight: 600, color: "#475569", padding: "4px 6px" }}>{showLoginPassword ? "Hide" : "View"}</button>
+                </div>
               </label>
               {loginError && <div className="form-error">{loginError}</div>}
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, marginTop: 2, fontSize: 11.5 }}>
