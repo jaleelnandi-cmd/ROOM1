@@ -4,6 +4,9 @@ import { Activity, ArrowDownRight, ArrowRight, BedDouble, Building2, CalendarChe
 import { loadData, makeUuid, passwordHash, saveData, toLocalInput, type Account, type AppData, type Booking, type Property, type Stay } from "@/lib/store";
 import { makeReceipt } from "@/lib/receipt";
 import { LOGONEW_IMAGE } from "@/lib/logonew-image";
+import { UserReceptionView } from "@/components/UserReceptionView";
+import { ClientPortalView } from "@/components/ClientPortalView";
+import { AdminWorkspaceView } from "@/components/AdminWorkspaceView";
 import { getPortalContainerProps } from "@/lib/admin-theme";
 import { extractIdDetails } from "@/lib/id-ocr";
 interface BeforeInstallPromptEvent extends Event {
@@ -1093,64 +1096,34 @@ export default function HomePage() {
     {isMenuOpen && <div className="mobile-scrim" onClick={() => setIsMenuOpen(false)} />}
     <main className="main-area"><header className="topbar"><div className="topbar-left"><button className="mobile-menu menu-toggle" aria-label={isMenuOpen ? "Close menu" : "Open menu"} aria-expanded={isMenuOpen} aria-controls="app-sidebar" onClick={() => setIsMenuOpen((open) => !open)}>{isMenuOpen ? <X size={22} /> : <Menu size={22} />}</button><button type="button" className="topbar-home" onClick={goHome} title="Home"><Home size={17} /><span>Home</span></button><span className="breadcrumb">{portalName}<ChevronRight size={15} className="breadcrumb-chevron" /><strong>{tab === "bookings" && isSuperAdmin ? "Booking Activities" : tab === "clients" && isSuperAdmin ? "Client Management" : tab === "team" && isSuperAdmin ? "User Management" : heading[tab]}</strong></span></div><div className="topbar-right">{!isInstalled && <button type="button" className="topbar-install" onClick={() => setShowInstallModal(true)} title="Install this app"><Download size={15} /><span>Install app</span></button>}<div className={`connection ${online && syncState === "synced" ? "connected" : ""}`}>{online && syncState === "synced" ? <Cloud size={16} /> : online && syncState === "syncing" ? <Cloud size={16} /> : <CloudOff size={16} />}<span>{!online ? "Working offline" : syncState === "syncing" ? "Syncing..." : syncState === "synced" ? "All changes saved" : "Saved on device"}</span></div><div className="topbar-divider" /><span className="topbar-avatar avatar avatar-green">{initials(user.name)}</span><button type="button" className="topbar-logout" onClick={logout} title="Logout"><LogOut size={16} /><span>Logout</span></button></div></header>
     <div className={`content ${isSuperAdmin ? "bg-rose-50 text-rose-950" : ""}`} style={isSuperAdmin ? { backgroundColor: "#fff1f2", color: "#4c0519" } : undefined}>
-      {tab === "overview" && isSuperAdmin && <>
-        <div className="page-heading">
-          <div>
-            <div className="eyebrow"><span className="eyebrow-line" /> ADMIN PORTAL ' CLIENT & USER MANAGEMENT</div>
-            <h1>Good {new Date().getHours() < 12 ? "morning" : new Date().getHours() < 17 ? "afternoon" : "evening"}, {user.name.split(" ")[0]} <span className="wave">?</span></h1>
-            <p>Manage clients, users under clients, passwords and booking activities across every client.</p>
-          </div>
-          <div className="heading-actions">
-            <button className="btn-secondary" onClick={() => { setEditingAccountId(null); setStaffForm({ name: "", username: "", password: "", propertyId: property?.id || data.properties[0]?.id || "", recoveryEmail: "", mobile: "" }); setShowTeamForm(true); }}><UserPlus size={18} /> Add User</button>
-            <button className="btn-primary" onClick={() => { setEditingClientId(null); setClientForm({ propertyName: "", location: "", ownerName: "", username: "", password: "", adminEmail: "", recoveryEmail: "", mobile: "", rooms: "" }); setShowClientForm(true); }}><Plus size={19} /> Add Client</button>
-          </div>
-        </div>
-        <div className="stats-grid booking-stats">
-          <div className="stat-card"><div className="stat-top"><span className="stat-icon stat-lilac"><Building2 size={20} /></span><span className="stat-detail">Clients</span></div><div className="stat-value">{data.properties.length.toString().padStart(2, "0")}</div><div className="stat-label">Total clients</div><div className="stat-sub">Client portals managed by Admin</div></div>
-          <div className="stat-card"><div className="stat-top"><span className="stat-icon stat-green"><Users size={20} /></span><span className="stat-detail">Users</span></div><div className="stat-value">{staffAccounts.length.toString().padStart(2, "0")}</div><div className="stat-label">Active users under clients</div><div className="stat-sub">Reception users assigned to clients</div></div>
-          <div className="stat-card"><div className="stat-top"><span className="stat-icon stat-cream"><CalendarCheck size={20} /></span><span className="stat-detail">Today</span></div><div className="stat-value">{todayAdminActivities.length.toString().padStart(2, "0")}</div><div className="stat-label">Today&apos;s bookings / activities</div><div className="stat-sub">Across all clients and users</div></div>
-          <div className="stat-card"><div className="stat-top"><span className="stat-icon stat-pink"><Activity size={20} /></span><span className="stat-detail">All time</span></div><div className="stat-value">{adminTotalBookingActivities.toString().padStart(2, "0")}</div><div className="stat-label">Total booking activities</div><div className="stat-sub">{allBookings.length} advance bookings ' {allStays.length} check-ins</div></div>
-        </div>
-        <div className="home-quick-actions" aria-label="Admin management actions">
-          <button type="button" className="quick-action-card quick-booking" onClick={() => setTab("clients")}>
-            <span className="quick-action-icon"><Building2 size={23} /></span>
-            <span className="quick-action-copy"><small>CLIENT MANAGEMENT</small><strong>Manage Clients</strong><em>Add, view and edit client details, credentials and passwords</em></span>
-            <ArrowRight size={20} />
-          </button>
-          <button type="button" className="quick-action-card quick-checkin" onClick={() => setTab("team")}>
-            <span className="quick-action-icon"><UserPlus size={23} /></span>
-            <span className="quick-action-copy"><small>USER MANAGEMENT</small><strong>Manage Users</strong><em>Add users under clients and edit/reset their passwords</em></span>
-            <ArrowRight size={20} />
-          </button>
-        </div>
-        <div className="dashboard-grid admin-dashboard-grid">
-          <section className="panel rooms-panel admin-client-summary">
-            <div className="panel-heading"><div><h2>Client booking counts</h2><p>Bookings and check-ins created for each client</p></div><button className="text-link" onClick={() => setTab("clients")}>Manage clients <ArrowRight size={16} /></button></div>
-            <div className="admin-client-count-list">
-              {data.properties.map((clientProperty) => {
-                const counts = bookingCountsForProperty(clientProperty.id);
-                const clientAccount = data.accounts.find((account) => account.id === clientProperty.clientAdminId) || data.accounts.find((account) => account.role === "client" && account.propertyId === clientProperty.id);
-                const usersCount = data.accounts.filter((account) => account.role === "staff" && account.propertyId === clientProperty.id).length;
-                return <button type="button" className="admin-client-count-row" key={clientProperty.id} onClick={() => { setActivePropertyId(clientProperty.id); setTab("clients"); }}>
-                  <span className="avatar avatar-lavender">{initials(clientProperty.name)}</span>
-                  <span className="admin-client-count-main"><b>{clientProperty.name}</b><small>{clientAccount ? `${clientAccount.name} (@${clientAccount.username})` : "Client admin not assigned"} ' {usersCount} user{usersCount === 1 ? "" : "s"}</small></span>
-                  <span className="admin-count-pill">{counts.advanceBookings} bookings</span>
-                  <span className="admin-count-pill">{counts.checkIns} check-ins</span>
-                  <span className="admin-count-pill"><strong>{counts.total} total</strong></span>
-                </button>
-              })}
-              {data.properties.length === 0 && <div className="empty-state"><Building2 size={28} /><b>No clients yet</b><p>Add your first client to start managing users and activities.</p></div>}
-            </div>
-          </section>
-          <section className="panel activity-panel admin-activity-panel">
-            <div className="panel-heading"><div><h2>Recent Activities</h2><p>Latest client & user booking actions</p></div><button className="text-link" onClick={() => setTab("bookings")}>View all <ArrowRight size={16} /></button></div>
-            <div className="activity-list">
-              {adminActivities.slice(0, 7).map((activity) => <div className="activity-item admin-activity-item" key={activity.id}><span className="avatar avatar-mint">{initials(activity.guestName)}</span><span className="activity-info"><b>{activity.guestName} ' {activity.type}</b><small>{activity.actorName} (@{activity.actorUsername}) ' {activity.clientName}</small><small>{activity.details}</small><span className="activity-date">{new Date(activity.time).toDateString() === new Date().toDateString() ? fmtTime(activity.time) : fmtDate(activity.time)}</span></span></div>)}
-              {adminActivities.length === 0 && <div className="empty-state"><Activity size={28} /><b>No booking activities yet</b><p>Bookings and check-ins made by clients/users will appear here.</p></div>}
-            </div>
-          </section>
-        </div>
-      </>}
+            {tab === "overview" && isClient && (
+        <ClientPortalView
+          propertyName={property?.name || "Client Property"}
+          totalRooms={property?.rooms.length || 0}
+          occupiedOrBookedRooms={(property?.rooms.length || 0) - availableRooms.length}
+          stays={stays}
+        />
+      )}
+      {tab === "overview" && isSuperAdmin && (
+        <AdminWorkspaceView
+          adminName={user?.name || "Admin"}
+          properties={data?.properties || []}
+          clientAccounts={clientAccounts}
+          staffAccounts={staffAccounts}
+          onAddClient={() => {
+            setEditingClientId(null);
+            setClientForm({ propertyName: "", location: "", ownerName: "", username: "", password: "", adminEmail: "", recoveryEmail: "", mobile: "", rooms: "" });
+            setShowClientForm(true);
+          }}
+          onAddUser={() => {
+            setEditingAccountId(null);
+            setStaffForm({ name: "", username: "", password: "", propertyId: property?.id || data?.properties[0]?.id || "", recoveryEmail: "", mobile: "" });
+            setShowTeamForm(true);
+          }}
+          onOpenClientsTab={() => setTab("clients")}
+          onOpenUsersTab={() => setTab("team")}
+        />
+      )}
       {tab === "overview" && !isSuperAdmin && <><div className="page-heading"><div><div className="eyebrow"><span className="eyebrow-line" /> {property?.name || "PROPERTY WORKSPACE"}</div><h1>Good {new Date().getHours() < 12 ? "morning" : new Date().getHours() < 17 ? "afternoon" : "evening"}, {user.name.split(" ")[0]} <span className="wave">?</span></h1><p>Here's what's happening at {property?.name} today.</p></div><div className="heading-actions"><button className="btn-secondary" onClick={() => openBooking()}><CalendarCheck size={18} /> Advance booking</button><button className="btn-primary" onClick={() => openCheckin()}><Plus size={19} /> New check-in</button></div></div>
       <div className="home-quick-actions" aria-label="Home quick actions">
         <button type="button" className="quick-action-card quick-checkin" onClick={() => openCheckin()}>
@@ -1530,4 +1503,8 @@ export default function HomePage() {
     {installModal}
   </div>;
 }
+
+
+
+
 
