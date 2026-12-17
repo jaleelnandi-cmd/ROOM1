@@ -1768,3 +1768,15 @@ aside img,
     grid-template-columns: 1fr;
   }
 }
+
+
+/* High-contrast text on Advance Booking quick action card */
+.quick-action-card.quick-booking,
+.quick-action-card.quick-booking .quick-action-copy,
+.quick-action-card.quick-booking small,
+.quick-action-card.quick-booking strong,
+.quick-action-card.quick-booking em,
+.quick-action-card.quick-booking svg {
+  color: #ffffff !important;
+  opacity: 1 !important;
+}
