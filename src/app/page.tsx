@@ -1,9 +1,10 @@
-"use client";
+﻿"use client";
 import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { Activity, ArrowDownRight, ArrowRight, BedDouble, Building2, CalendarCheck, CalendarDays, Camera, Check, CheckCircle2, ChevronDown, ChevronRight, Cloud, CloudOff, Download, Home, Hotel, ImagePlus, Info, LayoutDashboard, LogOut, Mail, MapPin, Menu, MoreHorizontal, Pencil, Phone, PhoneCall, Plus, Printer, Search, Settings, Share2, ShieldCheck, Smartphone, Sparkles, UserPlus, Users, Wallet, Wifi, X } from "lucide-react";
 import { loadData, makeUuid, passwordHash, saveData, toLocalInput, type Account, type AppData, type Booking, type Property, type Stay } from "@/lib/store";
 import { makeReceipt } from "@/lib/receipt";
 import { LOGONEW_IMAGE } from "@/lib/logonew-image";
+import { getPortalContainerProps } from "@/lib/admin-theme";
 import { extractIdDetails } from "@/lib/id-ocr";
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -891,7 +892,7 @@ export default function HomePage() {
   if (!data) return <div className="loading-screen"><Brand /><div className="loading-line" /></div>;
   if (!user) {
     return (
-      <div className="login-page hotel-corridor-stage">
+      <div className="login-page hotel-corridor-stage" style={portal === "admin" ? { backgroundColor: "#fff1f2" } : undefined}>
         <div className="corridor-backdrop" aria-hidden="true">
           <div className="corridor-perspective">
             <div className="corridor-ceiling-glow" />
@@ -1091,7 +1092,7 @@ export default function HomePage() {
     </aside>
     {isMenuOpen && <div className="mobile-scrim" onClick={() => setIsMenuOpen(false)} />}
     <main className="main-area"><header className="topbar"><div className="topbar-left"><button className="mobile-menu menu-toggle" aria-label={isMenuOpen ? "Close menu" : "Open menu"} aria-expanded={isMenuOpen} aria-controls="app-sidebar" onClick={() => setIsMenuOpen((open) => !open)}>{isMenuOpen ? <X size={22} /> : <Menu size={22} />}</button><button type="button" className="topbar-home" onClick={goHome} title="Home"><Home size={17} /><span>Home</span></button><span className="breadcrumb">{portalName}<ChevronRight size={15} className="breadcrumb-chevron" /><strong>{tab === "bookings" && isSuperAdmin ? "Booking Activities" : tab === "clients" && isSuperAdmin ? "Client Management" : tab === "team" && isSuperAdmin ? "User Management" : heading[tab]}</strong></span></div><div className="topbar-right">{!isInstalled && <button type="button" className="topbar-install" onClick={() => setShowInstallModal(true)} title="Install this app"><Download size={15} /><span>Install app</span></button>}<div className={`connection ${online && syncState === "synced" ? "connected" : ""}`}>{online && syncState === "synced" ? <Cloud size={16} /> : online && syncState === "syncing" ? <Cloud size={16} /> : <CloudOff size={16} />}<span>{!online ? "Working offline" : syncState === "syncing" ? "Syncing..." : syncState === "synced" ? "All changes saved" : "Saved on device"}</span></div><div className="topbar-divider" /><span className="topbar-avatar avatar avatar-green">{initials(user.name)}</span><button type="button" className="topbar-logout" onClick={logout} title="Logout"><LogOut size={16} /><span>Logout</span></button></div></header>
-    <div className="content">
+    <div className={`content ${isSuperAdmin ? "bg-rose-50 text-rose-950" : ""}`} style={isSuperAdmin ? { backgroundColor: "#fff1f2", color: "#4c0519" } : undefined}>
       {tab === "overview" && isSuperAdmin && <>
         <div className="page-heading">
           <div>
@@ -1529,3 +1530,4 @@ export default function HomePage() {
     {installModal}
   </div>;
 }
+

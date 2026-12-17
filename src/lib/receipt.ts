@@ -134,7 +134,7 @@ export function makeReceipt(
   doc.line(margin, y, pageWidth - margin, y);
 
   const detailsTop = y + 3.5;
-  const detailsHeight = 96;
+  const detailsHeight = 92;
   doc.setFillColor(PANEL_FILL);
   doc.setDrawColor(PANEL_BORDER);
   doc.setLineWidth(0.3);
@@ -146,16 +146,16 @@ export function makeReceipt(
   doc.setTextColor("#ffffff");
   doc.setFont("helvetica", "bold");
   doc.setFontSize(7.8);
-  doc.text("GUEST & STAY DETAILS", margin + 4, detailsTop + 5.1);
+  doc.text("CUSTOMER DETAILS", margin + 4, detailsTop + 5.1);
   doc.text(
-    `ROOM: ${stay.room}  ·  ${(options.statusLabel || (stay.status === "active" ? "CHECKED IN" : "CHECKED OUT")).toUpperCase()}`,
+    (options.statusLabel || (stay.status === "active" ? "CHECKED IN" : "CHECKED OUT")).toUpperCase(),
     pageWidth - margin - 4,
     detailsTop + 5.1,
     { align: "right" },
   );
 
   const detailItems: [string, string][] = [
-    ["Guest Name", stay.name],
+    ["Customer Name", stay.name],
     ["Mobile Number", stay.mobile],
     ["ID Type", stay.idType],
     ["ID Number", stay.idNumber],
@@ -165,12 +165,11 @@ export function makeReceipt(
     ["Date of Birth", stay.dob || "—"],
     ["Purpose of Visit", stay.purposeOfVisit || "—"],
     [
-      "Advance Payment",
+      "Payment",
       typeof stay.advancePayment === "number"
         ? `Rs. ${stay.advancePayment.toLocaleString("en-IN")}`
         : "—",
     ],
-    ["Room Number", stay.room],
     ["Address", stay.address || "—"],
   ];
 
@@ -210,7 +209,7 @@ export function makeReceipt(
   doc.setTextColor(NAVY);
   doc.setFont("helvetica", "bold");
   doc.setFontSize(7.8);
-  doc.text("ID CARD COPIES (ORIGINAL CARD SIZE · 85.6 × 54 mm)", margin + 1, idSectionTop + 3.5);
+  doc.text("PHOTO & ID COPY (85.6 × 54 mm)", margin + 1, idSectionTop + 3.5);
 
   const cardY = idSectionTop + 6;
   const totalCardSpan = ID_CARD_W * 2 + 12;
@@ -219,8 +218,8 @@ export function makeReceipt(
   const rightCardX = startCardsX + ID_CARD_W + 12;
 
   const cards: { title: string; image?: string }[] = [
-    { title: "FRONT OF ID", image: stay.frontPhoto },
-    { title: "BACK OF ID", image: stay.backPhoto || stay.livePhoto },
+    { title: "ID COPY", image: stay.frontPhoto },
+    { title: "GUEST PHOTO", image: stay.livePhoto || stay.backPhoto },
   ];
 
   cards.forEach((card, i) => {
