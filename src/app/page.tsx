@@ -1509,9 +1509,11 @@ export default function HomePage() {
         </form>
       </div>
     </div>}
+    {recoveryModal}
     {installModal}
   </div>;
 }
+
 
 
 
