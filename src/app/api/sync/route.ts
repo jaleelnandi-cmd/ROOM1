@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+﻿import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
 import { syncedAccounts, syncedBookings, syncedProperties, syncedStays } from "@/db/schema";
 import { eq } from "drizzle-orm";
@@ -22,9 +22,9 @@ export async function POST(request: NextRequest) {
         await tx.insert(syncedAccounts).values({ installationId: data.installationId, ...account, recoveryEmail: account.recoveryEmail || "", mobile: account.mobile || "" }).onConflictDoUpdate({ target: [syncedAccounts.installationId, syncedAccounts.id], set: { username: account.username, passwordHash: account.passwordHash, role: account.role, propertyId: account.propertyId, name: account.name, recoveryEmail: account.recoveryEmail || "", mobile: account.mobile || "" } });
       }
       for (const stay of data.stays) {
-        const { frontPhoto: _frontPhoto, backPhoto: _backPhoto, ...rawRecord } = stay;
-        void _frontPhoto; void _backPhoto;
-        const record = { ...rawRecord, purposeOfVisit: rawRecord.purposeOfVisit || "", nationality: rawRecord.nationality || "", advancePayment: typeof rawRecord.advancePayment === "number" ? rawRecord.advancePayment : null, bookingId: rawRecord.bookingId || null };
+        const { frontPhoto: _frontPhoto, backPhoto: _backPhoto, livePhoto: _livePhoto, idType: _idType, idNumber: _idNumber, ...rawRecord } = stay;
+        void _frontPhoto; void _backPhoto; void _livePhoto; void _idType; void _idNumber;
+        const record = { ...rawRecord, idType: "", idNumber: "", purposeOfVisit: rawRecord.purposeOfVisit || "", nationality: rawRecord.nationality || "", advancePayment: typeof rawRecord.advancePayment === "number" ? rawRecord.advancePayment : null, bookingId: rawRecord.bookingId || null };
         await tx.insert(syncedStays).values({ installationId: data.installationId, ...record }).onConflictDoUpdate({ target: [syncedStays.installationId, syncedStays.id], set: { propertyId: record.propertyId, name: record.name, mobile: record.mobile, nationality: record.nationality, idType: record.idType, idNumber: record.idNumber, dob: record.dob, address: record.address, room: record.room, checkIn: record.checkIn, checkOut: record.checkOut, purposeOfVisit: record.purposeOfVisit, advancePayment: record.advancePayment, bookingId: record.bookingId, status: record.status, createdBy: record.createdBy } });
       }
       for (const booking of bookings) {
@@ -57,3 +57,4 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: "Unable to restore right now" }, { status: 500 });
   }
 }
+
