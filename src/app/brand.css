@@ -1,4 +1,4 @@
-/* StarTech brand palette, recreated from the supplied wordmark.
+﻿/* StarTech brand palette, recreated from the supplied wordmark.
    White Star · yellow Tech · deep blue · cyan edge · red shooting star.
    Green remains reserved for occupancy and success indicators. */
 :root {
@@ -1723,5 +1723,48 @@ aside img,
     border-radius: 14px !important;
     margin: 0 auto !important;
     display: block !important;
+  }
+}
+
+
+/* Ensure form section headers and photo grids always span full width cleanly */
+.form-section-label,
+.section-spaced {
+  display: flex !important;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  grid-column: 1 / -1;
+  flex: 0 0 100%;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+.form-section-label > span,
+.field,
+.field-wide,
+.modal-body,
+.small-modal-body {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+.photo-grid {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  width: 100%;
+}
+
+@media (max-width: 640px) {
+  .photo-grid {
+    grid-template-columns: 1fr;
   }
 }
