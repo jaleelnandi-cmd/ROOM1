@@ -1124,36 +1124,57 @@ export default function HomePage() {
           onOpenUsersTab={() => setTab("team")}
         />
       )}
-      {tab === "overview" && !isSuperAdmin && <><div className="page-heading"><div><div className="eyebrow"><span className="eyebrow-line" /> {property?.name || "PROPERTY WORKSPACE"}</div><h1>Good {new Date().getHours() < 12 ? "morning" : new Date().getHours() < 17 ? "afternoon" : "evening"}, {user.name.split(" ")[0]} <span className="wave">?</span></h1><p>Here's what's happening at {property?.name} today.</p></div><div className="heading-actions"><button className="btn-secondary" onClick={() => openBooking()}><CalendarCheck size={18} /> Advance booking</button><button className="btn-primary" onClick={() => openCheckin()}><Plus size={19} /> New check-in</button></div></div>
-      <div className="home-quick-actions" aria-label="Home quick actions">
-        <button type="button" className="quick-action-card quick-checkin" onClick={() => openCheckin()}>
-          <span className="quick-action-icon"><Plus size={23} /></span>
-          <span className="quick-action-copy"><small>GUEST ARRIVED NOW</small><strong>New Check-in</strong><em>Open the guest check-in window</em></span>
-          <ArrowRight size={20} />
-        </button>
-        <button type="button" className="quick-action-card quick-booking" onClick={() => openBooking()}>
-          <span className="quick-action-icon"><CalendarCheck size={23} /></span>
-          <span className="quick-action-copy"><small>FUTURE ROOM RESERVATION</small><strong>Advance Booking</strong><em>Open the advance booking window{upcomingBookings.length ? ` ' ${upcomingBookings.length} upcoming` : ""}</em></span>
-          <ArrowRight size={20} />
-        </button>
-      </div>
-      {isStaff && <section className="panel portal-switch-panel" aria-label="Switch StarTech workspace">
-        <div className="portal-switch-copy"><span className="settings-icon"><Smartphone size={20} /></span><div><h2>Switch workspace</h2><p>Switch to Client App or Admin Portal inside this unified StarTech PWA.</p></div></div>
-        <div className="portal-switch-links">
-          <button type="button" className="btn-secondary portal-switch-link" onClick={() => openPortalLogin("client")}><Building2 size={17} /> Client App <ArrowRight size={15} /></button>
-          <button type="button" className="btn-primary portal-switch-link" onClick={() => openPortalLogin("admin")}><ShieldCheck size={17} /> Admin Portal <ArrowRight size={15} /></button>
+      {tab === "overview" && !isSuperAdmin && <>
+        <div className="page-heading reception-mobile-header">
+          <div>
+            <div className="eyebrow"><span className="eyebrow-line" /> {property?.name || "PROPERTY WORKSPACE"}</div>
+            <h1>Good {new Date().getHours() < 12 ? "morning" : new Date().getHours() < 17 ? "afternoon" : "evening"}, {user.name.split(" ")[0]} <span className="wave">?</span></h1>
+            <p>Quick reception view for {property?.name || "your property"}.</p>
+          </div>
+          <div className="heading-actions reception-mobile-actions">
+            <button type="button" className="btn-secondary" onClick={() => openBooking()}><CalendarCheck size={18} /> Advance booking</button>
+            <button type="button" className="btn-primary" onClick={() => openCheckin()}><Plus size={19} /> New check-in</button>
+          </div>
         </div>
-      </section>}
-      <div className="stats-grid"><div className="stat-card"><div className="stat-top"><span className="stat-icon stat-green"><BedDouble size={20} /></span><span className="stat-note"><Activity size={14} /> Live status</span></div><div className="stat-value">{activeStays.length.toString().padStart(2, "0")}<span className="stat-total"> / {property?.rooms.length.toString().padStart(2, "0")}</span></div><div className="stat-label">Occupied rooms</div><div className="stat-sub">Currently hosting guests</div></div><div className="stat-card"><div className="stat-top"><span className="stat-icon stat-cream"><Home size={20} /></span><span className="stat-detail"><ArrowDownRight size={15} /> Ready to book</span></div><div className="stat-value">{availableRooms.length.toString().padStart(2, "0")}</div><div className="stat-label">Available rooms</div><div className="stat-sub">Open for new arrivals</div></div><div className="stat-card"><div className="stat-top"><span className="stat-icon stat-lilac"><Users size={20} /></span><span className="stat-detail">All time</span></div><div className="stat-value">{stays.length.toString().padStart(2, "0")}</div><div className="stat-label">Total registrations</div><div className="stat-sub">Guests welcomed so far</div></div><div className="stat-card"><div className="stat-top"><span className="stat-icon stat-pink"><CalendarDays size={20} /></span><span className="stat-detail">Today</span></div><div className="stat-value">{stays.filter((s) => new Date(s.checkIn).toDateString() === new Date().toDateString()).length.toString().padStart(2, "0")}</div><div className="stat-label">Today's check-ins</div><div className="stat-sub">Arrivals registered today</div></div></div>
-      <div className="dashboard-grid"><section className="panel rooms-panel"><div className="panel-heading"><div><h2>Room overview</h2><p>A live look at your property</p></div><button className="text-link" onClick={() => setTab("rooms")}>View all rooms <ArrowRight size={16} /></button></div><div className="room-legend"><span><i className="legend-dot occupied" /> Occupied <b>{occupiedRooms.size}</b></span><span><i className="legend-dot booking" /> Advance booked <b>{bookedRoomNumbers.size}</b></span><span><i className="legend-dot available" /> Available <b>{availableRooms.length}</b></span></div><div className="room-grid">{property?.rooms.slice(0, 12).map((room) => { const guest = activeStays.find((s) => s.room === room); const booking = !guest ? nextBookingForRoom(room) : undefined; return <button className={`room-tile ${guest ? "room-occupied" : booking ? "room-booked" : "room-available"}`} key={room} onClick={() => guest ? setSelectedStay(guest) : booking ? setSelectedBooking(booking) : openCheckin(room)}><div className="room-tile-top"><BedDouble size={19} strokeWidth={1.8} /><span className="room-status-dot" /></div><strong>{room}</strong><small>{guest ? "Occupied" : booking ? `Booked · ${fmtDate(booking.arrival)}` : "Available"}</small></button>; })}</div><div className="panel-footer-note"><span className="tiny-circle"><Check size={13} /></span> Tap an available room to check in, or a booked room to call the guest</div></section><section className="panel activity-panel"><div className="panel-heading"><div><h2>Recent activity</h2><p>Latest guest registrations</p></div><span className="icon-more"><MoreHorizontal size={20} /></span></div><div className="activity-list">{recentStays.map((stay, index) => <button className="activity-item" key={stay.id} onClick={() => setSelectedStay(stay)}><span className={`avatar avatar-${colors[index % colors.length]}`}>{initials(stay.name)}</span><span className="activity-info"><b>{stay.name}</b><small>Room {stay.room} <span>·</span> {stay.status === "active" ? "Checked in" : "Checked out"}</small><span className="activity-date">{new Date(stay.checkIn).toDateString() === new Date().toDateString() ? "Today" : fmtDate(stay.checkIn).replace(`, ${new Date().getFullYear()}`, "")}</span></span></button>)}</div><button className="activity-all" onClick={() => setTab("guests")}>View all guest records <ArrowRight size={16} /></button></section></div>
-      <section className="panel upcoming-panel">
-        <div className="panel-heading"><div><h2>Upcoming advance bookings</h2><p>Call guests or check them in when they arrive</p></div><button className="text-link" onClick={() => setTab("bookings")}>View bookings <ArrowRight size={16} /></button></div>
-        <div className="upcoming-list">
-          {upcomingBookings.slice(0, 3).map((booking) => <div className="upcoming-item" key={booking.id}><button className="upcoming-guest" onClick={() => setSelectedBooking(booking)}><span className="avatar avatar-lavender">{initials(booking.name)}</span><span><b>{booking.name}</b><small>{`Room${bookingRooms(booking).length > 1 ? "s" : ""} ${bookingRooms(booking).join(", ")} · ${fmtDate(booking.arrival)} · ${fmtMoney(booking.advancePayment)} advance`}</small></span></button><div className="upcoming-actions"><a className="btn-secondary call-button compact" href={phoneHref(booking.mobile)} aria-label={`Call ${booking.name}`}><PhoneCall size={15} /> Call {booking.name.split(" ")[0]}</a><button className="btn-primary compact-action" onClick={() => bookingRooms(booking).filter((room) => !checkedInRoomsForBooking(booking).has(room)).length > 1 ? openAllBookingCheckin(booking) : openBookingCheckin(booking)}><Check size={15} /> {bookingRooms(booking).filter((room) => !checkedInRoomsForBooking(booking).has(room)).length > 1 ? "Check in all" : "Check-in"}</button></div></div>)}
-          {upcomingBookings.length === 0 && <div className="upcoming-empty"><CalendarCheck size={22} /><span>No advance bookings yet. Reserve the next phone enquiry here.</span><button className="btn-secondary" onClick={() => openBooking()}><Plus size={16} /> New booking</button></div>}
+        <div className="home-quick-actions" aria-label="Home quick actions">
+          <button type="button" className="quick-action-card quick-checkin" onClick={() => openCheckin()}>
+            <span className="quick-action-icon"><Plus size={23} /></span>
+            <span className="quick-action-copy"><small>GUEST ARRIVED NOW</small><strong>New Check-in</strong><em>Register guest & assign room</em></span>
+            <ArrowRight size={20} />
+          </button>
+          <button type="button" className="quick-action-card quick-booking" onClick={() => openBooking()}>
+            <span className="quick-action-icon"><CalendarCheck size={23} /></span>
+            <span className="quick-action-copy"><small>FUTURE ROOM RESERVATION</small><strong>Advance Booking</strong><em>{upcomingBookings.length ? `${upcomingBookings.length} upcoming` : "Reserve for upcoming dates"}</em></span>
+            <ArrowRight size={20} />
+          </button>
         </div>
-      </section>
-      <div className="bottom-tip"><span className="tip-sparkle"><Sparkles size={20} /></span><div><b>Welcome back, faster.</b><span>Enter a returning guest's mobile number at check-in and their details will fill in automatically.</span></div><button onClick={() => openCheckin()}>Try it now <ArrowRight size={15} /></button></div></>}
+        <div className="stats-grid mobile-stats-grid">
+          <div className="stat-card"><div className="stat-top"><span className="stat-icon stat-green"><BedDouble size={20} /></span><span className="stat-note"><Activity size={14} /> Live</span></div><div className="stat-value">{activeStays.length.toString().padStart(2, "0")}<span className="stat-total"> / {property?.rooms.length.toString().padStart(2, "0")}</span></div><div className="stat-label">Occupied rooms</div><div className="stat-sub">Currently checked in</div></div>
+          <div className="stat-card"><div className="stat-top"><span className="stat-icon stat-cream"><Home size={20} /></span><span className="stat-detail"><ArrowDownRight size={15} /> Open</span></div><div className="stat-value">{availableRooms.length.toString().padStart(2, "0")}</div><div className="stat-label">Available rooms</div><div className="stat-sub">Ready for check-in</div></div>
+          <div className="stat-card"><div className="stat-top"><span className="stat-icon stat-lilac"><CalendarDays size={20} /></span><span className="stat-detail">Booked</span></div><div className="stat-value">{bookedRoomNumbers.size.toString().padStart(2, "0")}</div><div className="stat-label">Advance booked</div><div className="stat-sub">Reserved rooms</div></div>
+          <div className="stat-card"><div className="stat-top"><span className="stat-icon stat-pink"><Users size={20} /></span><span className="stat-detail">All time</span></div><div className="stat-value">{stays.length.toString().padStart(2, "0")}</div><div className="stat-label">Total stays</div><div className="stat-sub">All recorded guests</div></div>
+        </div>
+        <div className="dashboard-grid mobile-dashboard-grid">
+          <section className="panel rooms-panel">
+            <div className="panel-heading"><div><h2>Room overview</h2><p>Tap a room to check in or view details</p></div><button type="button" className="text-link" onClick={() => setTab("rooms")}>View all rooms <ArrowRight size={16} /></button></div>
+            <div className="room-legend"><span><i className="legend-dot occupied" /> Occupied <b>{occupiedRooms.size}</b></span><span><i className="legend-dot booking" /> Booked <b>{bookedRoomNumbers.size}</b></span><span><i className="legend-dot available" /> Available <b>{availableRooms.length}</b></span></div>
+            <div className="room-grid mobile-room-grid">{property?.rooms.slice(0, 12).map((room) => { const guest = activeStays.find((s) => s.room === room); const booking = !guest ? nextBookingForRoom(room) : undefined; return <button type="button" className={`room-tile ${guest ? "room-occupied" : booking ? "room-booked" : "room-available"}`} key={room} onClick={() => guest ? setSelectedStay(guest) : booking ? setSelectedBooking(booking) : openCheckin(room)}><div className="room-tile-top"><BedDouble size={19} strokeWidth={1.8} /><span className="room-status-dot" /></div><strong>{room}</strong><small>{guest ? "Occupied" : booking ? `Booked · ${fmtDate(booking.arrival)}` : "Available"}</small></button>; })}</div>
+            <div className="panel-footer-note"><span className="tiny-circle"><Check size={13} /></span> Tap an available room to check in, or a booked room to call the guest</div>
+          </section>
+          <section className="panel activity-panel">
+            <div className="panel-heading"><div><h2>Recent activity</h2><p>Latest guest stays</p></div><span className="icon-more"><MoreHorizontal size={20} /></span></div>
+            <div className="activity-list">{recentStays.map((stay, index) => <button type="button" className="activity-item" key={stay.id} onClick={() => setSelectedStay(stay)}><span className={`avatar avatar-${colors[index % colors.length]}`}>{initials(stay.name)}</span><span className="activity-info"><b>{stay.name}</b><small>Room {stay.room} <span>·</span> {stay.status === "active" ? "Checked in" : "Checked out"}</small><span className="activity-date">{new Date(stay.checkIn).toDateString() === new Date().toDateString() ? "Today" : fmtDate(stay.checkIn).replace(`, ${new Date().getFullYear()}`, "")}</span></span></button>)}</div>
+            <button type="button" className="activity-all" onClick={() => setTab("guests")}>View all guest records <ArrowRight size={16} /></button>
+          </section>
+        </div>
+        <section className="panel upcoming-panel">
+          <div className="panel-heading"><div><h2>Upcoming advance bookings</h2><p>Call guests or check them in when they arrive</p></div><button type="button" className="text-link" onClick={() => setTab("bookings")}>View bookings <ArrowRight size={16} /></button></div>
+          <div className="upcoming-list">
+            {upcomingBookings.slice(0, 3).map((booking) => <div className="upcoming-item" key={booking.id}><button type="button" className="upcoming-guest" onClick={() => setSelectedBooking(booking)}><span className="avatar avatar-lavender">{initials(booking.name)}</span><span><b>{booking.name}</b><small>{`Room${bookingRooms(booking).length > 1 ? "s" : ""} ${bookingRooms(booking).join(", ")} · ${fmtDate(booking.arrival)} · ${fmtMoney(booking.advancePayment)} advance`}</small></span></button><div className="upcoming-actions"><a className="btn-secondary call-button compact" href={phoneHref(booking.mobile)} aria-label={`Call ${booking.name}`}><PhoneCall size={15} /> Call {booking.name.split(" ")[0]}</a><button type="button" className="btn-primary compact-action" onClick={() => bookingRooms(booking).filter((room) => !checkedInRoomsForBooking(booking).has(room)).length > 1 ? openAllBookingCheckin(booking) : openBookingCheckin(booking)}><Check size={15} /> {bookingRooms(booking).filter((room) => !checkedInRoomsForBooking(booking).has(room)).length > 1 ? "Check in all" : "Check-in"}</button></div></div>)}
+            {upcomingBookings.length === 0 && <div className="upcoming-empty"><CalendarCheck size={22} /><span>No advance bookings yet. Reserve the next phone enquiry here.</span><button type="button" className="btn-secondary" onClick={() => openBooking()}><Plus size={16} /> New booking</button></div>}
+          </div>
+        </section>
+      </>}
       {tab === "clients" && isSuperAdmin && <>
         <div className="page-heading">
           <div>
