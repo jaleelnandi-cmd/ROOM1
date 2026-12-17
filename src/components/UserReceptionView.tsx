@@ -32,15 +32,15 @@ export function UserReceptionView({
   const bookedOrOccupiedCount = Math.max(0, rooms.length - availableRooms.length);
 
   return (
-    <div className="space-y-4">
-      <div className="page-heading">
+    <div className="reception-mobile-view">
+      <div className="page-heading reception-mobile-header">
         <div>
           <div className="eyebrow">
             <span className="eyebrow-line" /> {propertyName}
           </div>
           <h1>{propertyName}</h1>
         </div>
-        <div className="heading-actions">
+        <div className="heading-actions reception-mobile-actions">
           <button type="button" className="btn-secondary" onClick={() => onOpenBooking()}>
             <CalendarCheck size={18} /> Advance Booking
           </button>
@@ -50,7 +50,7 @@ export function UserReceptionView({
         </div>
       </div>
 
-      <section className="panel rooms-panel">
+      <section className="panel rooms-panel reception-mobile-panel">
         <div className="panel-heading">
           <div>
             <h2>Rooms</h2>
@@ -60,7 +60,7 @@ export function UserReceptionView({
           </div>
         </div>
 
-        <div className="room-grid">
+        <div className="room-grid reception-mobile-grid">
           {rooms.map((room) => {
             const guest = activeStays.find((s) => s.room === room);
             const booking = !guest ? nextBookingForRoom(room) : undefined;
