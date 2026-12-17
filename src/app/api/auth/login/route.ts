@@ -48,6 +48,6 @@ export async function POST(request: NextRequest) {
     });
   } catch (error) {
     console.error("Auth login failed", error);
-    return NextResponse.json({ error: "Unable to sign in right now" }, { status: 500 });
+    return NextResponse.json({ error: "Unable to sign in right now", detail: error instanceof Error ? error.message : String(error) }, { status: 500 });
   }
 }
