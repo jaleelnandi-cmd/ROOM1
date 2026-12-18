@@ -303,7 +303,7 @@
 }
 @media (max-width: 520px) {
   .room-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
   }
 }
 .home-quick-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:20px}
@@ -403,3 +403,42 @@
   }
 }
 
+
+@media (max-width: 640px) {
+  .room-grid.mobile-room-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+  }
+  .room-grid.mobile-room-grid .room-tile {
+    height: auto !important;
+    min-height: 64px;
+    padding: 7px 5px !important;
+  }
+  .room-grid.mobile-room-grid .room-tile strong {
+    font-size: 12px !important;
+    margin-top: 6px !important;
+  }
+  .room-grid.mobile-room-grid .room-tile small {
+    font-size: 8px !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+  .stats-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+  }
+  .stats-grid .stat-card {
+    min-height: auto !important;
+    padding: 8px 6px !important;
+  }
+  .stats-grid .stat-value {
+    font-size: 15px !important;
+    margin-top: 8px !important;
+  }
+  .stats-grid .stat-sub,
+  .stats-grid .stat-detail {
+    display: none !important;
+  }
+}
